@@ -28,7 +28,7 @@ export function EmptyState({
       <Text style={styles.subtitle}>
         {hasFilters
           ? 'Try clearing or adjusting your active filters.'
-          : 'Tap + New Task to add something to your list.'}
+          : 'Tap + below to add your first task.'}
       </Text>
 
       {hasFilters ? (

@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
+import * as Haptics from 'expo-haptics';
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { cardElevation, colors, spacing } from '../theme/tokens';
+import { cardElevation, colors, radii, spacing } from '../theme/tokens';
 
 export type DashboardTab = 'home' | 'profile';
 
@@ -14,8 +15,8 @@ interface BottomTabBarProps {
 }
 
 /**
- * Clean bottom app bar with 2 top-level destinations (Tasks, Profile)
- * and a Material 3 extended "+ New Task" action button.
+ * Symmetrical bottom navigation bar with Material 3 active indicator pills
+ * for Tasks and Profile flanking a centered Signal Tangerine add button.
  */
 export function BottomTabBar({
   activeTab,
@@ -25,68 +26,101 @@ export function BottomTabBar({
 }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
 
+  const triggerHaptic = () => {
+    if (Platform.OS !== 'web') {
+      void Haptics.selectionAsync();
+    }
+  };
+
   return (
-    <View style={[styles.container, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+    <View
+      style={[
+        styles.container,
+        { paddingBottom: Math.max(insets.bottom, 8) },
+      ]}
+    >
       <View style={styles.innerRow}>
-        <View style={styles.navGroup}>
-          <Pressable
-            onPress={onSelectHome}
-            android_ripple={{ color: 'rgba(24, 24, 27, 0.08)', borderless: true }}
-            style={styles.tabItem}
-            accessibilityRole="button"
-            accessibilityState={{ selected: activeTab === 'home' }}
+        <Pressable
+          onPress={() => {
+            triggerHaptic();
+            onSelectHome();
+          }}
+          android_ripple={{ color: 'rgba(24, 24, 27, 0.08)', borderless: true }}
+          style={styles.tabItem}
+          accessibilityRole="button"
+          accessibilityState={{ selected: activeTab === 'home' }}
+        >
+          <View
+            style={[
+              styles.iconPill,
+              activeTab === 'home' && styles.iconPillActive,
+            ]}
           >
             <Ionicons
               name={activeTab === 'home' ? 'checkbox' : 'checkbox-outline'}
               size={20}
               color={activeTab === 'home' ? colors.primary : colors.textMuted}
             />
-            <Text
-              style={[
-                styles.tabLabel,
-                activeTab === 'home' && styles.tabLabelActive,
-              ]}
-            >
-              Tasks
-            </Text>
-          </Pressable>
+          </View>
+          <Text
+            style={[
+              styles.tabLabel,
+              activeTab === 'home' && styles.tabLabelActive,
+            ]}
+          >
+            Tasks
+          </Text>
+        </Pressable>
 
+        <View style={styles.centerSlot}>
           <Pressable
-            onPress={onSelectProfile}
-            android_ripple={{ color: 'rgba(24, 24, 27, 0.08)', borderless: true }}
-            style={styles.tabItem}
+            onPress={() => {
+              triggerHaptic();
+              onOpenAdd();
+            }}
+            android_ripple={{ color: 'rgba(255, 255, 255, 0.22)' }}
+            style={({ pressed }) => [
+              styles.addFab,
+              cardElevation(2),
+              pressed && styles.addFabPressed,
+            ]}
             accessibilityRole="button"
-            accessibilityState={{ selected: activeTab === 'profile' }}
+            accessibilityLabel="Add new task"
+          >
+            <Ionicons name="add" size={26} color={colors.onPrimary} />
+          </Pressable>
+        </View>
+
+        <Pressable
+          onPress={() => {
+            triggerHaptic();
+            onSelectProfile();
+          }}
+          android_ripple={{ color: 'rgba(24, 24, 27, 0.08)', borderless: true }}
+          style={styles.tabItem}
+          accessibilityRole="button"
+          accessibilityState={{ selected: activeTab === 'profile' }}
+        >
+          <View
+            style={[
+              styles.iconPill,
+              activeTab === 'profile' && styles.iconPillActive,
+            ]}
           >
             <Ionicons
               name={activeTab === 'profile' ? 'person' : 'person-outline'}
               size={20}
               color={activeTab === 'profile' ? colors.primary : colors.textMuted}
             />
-            <Text
-              style={[
-                styles.tabLabel,
-                activeTab === 'profile' && styles.tabLabelActive,
-              ]}
-            >
-              Profile
-            </Text>
-          </Pressable>
-        </View>
-
-        <Pressable
-          onPress={onOpenAdd}
-          android_ripple={{ color: 'rgba(255, 255, 255, 0.16)' }}
-          style={({ pressed }) => [
-            styles.newTaskPill,
-            cardElevation(2),
-            pressed && styles.newTaskPillPressed,
-          ]}
-          accessibilityRole="button"
-          accessibilityLabel="Add new task"
-        >
-          <Ionicons name="add" size={20} color={colors.onPrimary} />
-          <Text style={styles.newTaskText}>New Task</Text>
+          </View>
+          <Text
+            style={[
+              styles.tabLabel,
+              activeTab === 'profile' && styles.tabLabelActive,
+            ]}
+          >
+            Profile
+          </Text>
         </Pressable>
       </View>
     </View>
@@ -98,7 +132,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderTopWidth: 1,
     borderTopColor: '#EAE8E3',
-    paddingTop: spacing.sm,
+    paddingTop: 6,
   },
   innerRow: {
     flexDirection: 'row',
@@ -107,22 +141,25 @@ const styles = StyleSheet.create({
     maxWidth: 760,
     width: '100%',
     alignSelf: 'center',
-    paddingHorizontal: spacing.lg,
-    gap: spacing.md,
-  },
-  navGroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xl,
+    paddingHorizontal: spacing.md,
   },
   tabItem: {
-    minWidth: 64,
-    minHeight: 44,
+    flex: 1,
+    minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 3,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 4,
+    paddingVertical: 2,
+  },
+  iconPill: {
+    width: 54,
+    height: 30,
+    borderRadius: radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconPillActive: {
+    backgroundColor: colors.surfaceSubtle,
   },
   tabLabel: {
     fontSize: 11.5,
@@ -133,21 +170,21 @@ const styles = StyleSheet.create({
     color: colors.primary,
     fontWeight: '700',
   },
-  newTaskPill: {
-    flexDirection: 'row',
+  centerSlot: {
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: colors.primaryDark,
-    paddingHorizontal: 18,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+  },
+  addFab: {
+    width: 54,
     height: 44,
     borderRadius: 16,
+    backgroundColor: colors.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  newTaskPillPressed: {
+  addFabPressed: {
     opacity: 0.9,
-  },
-  newTaskText: {
-    fontSize: 13.5,
-    fontWeight: '700',
-    color: colors.onPrimary,
+    transform: [{ scale: 0.96 }],
   },
 });
