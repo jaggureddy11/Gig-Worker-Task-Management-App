@@ -158,7 +158,10 @@ export class OfflineFirstTaskRepository implements TaskRepository {
     };
 
     const cached = await this.getCachedTasks(userId);
-    await this.localStorage.saveTasks(userId, [newTask, ...cached]);
+    await this.localStorage.saveTasks(userId, [
+      newTask,
+      ...cached.filter((item) => item.id !== newTask.id),
+    ]);
 
     if (!isRemote) {
       return newTask;

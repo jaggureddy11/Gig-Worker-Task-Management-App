@@ -41,6 +41,19 @@ export interface TaskState {
   reset: () => void;
 }
 
+function upsertSortedTask(tasks: Task[], target: Task): Task[] {
+  const withoutDuplicate = tasks.filter((item) => item.id !== target.id);
+  return sortTasksByDueDate([target, ...withoutDuplicate]);
+}
+
+function dedupeAndSort(tasks: Task[]): Task[] {
+  const map = new Map<string, Task>();
+  for (const task of tasks) {
+    map.set(task.id, task);
+  }
+  return sortTasksByDueDate(Array.from(map.values()));
+}
+
 export function createTaskStore(useCases: TaskUseCases) {
   return create<TaskState>((set, get) => ({
     tasks: [],
@@ -59,10 +72,10 @@ export function createTaskStore(useCases: TaskUseCases) {
         // Hydrate from local storage first for instant perceived speed.
         const cached = await useCases.getCachedTasks(userId);
         if (cached.length > 0) {
-          set({ tasks: sortTasksByDueDate(cached) });
+          set({ tasks: dedupeAndSort(cached) });
         }
         const latest = await useCases.fetchTasks(userId);
-        const sortedLatest = sortTasksByDueDate(latest);
+        const sortedLatest = dedupeAndSort(latest);
         void syncTaskReminders(sortedLatest);
         set({
           tasks: sortedLatest,
@@ -79,7 +92,7 @@ export function createTaskStore(useCases: TaskUseCases) {
 
     subscribeToTasks: (userId) =>
       useCases.subscribeTasks(userId, (incoming) => {
-        const sorted = sortTasksByDueDate(incoming);
+        const sorted = dedupeAndSort(incoming);
         void syncTaskReminders(sorted);
         set({
           tasks: sorted,
@@ -91,7 +104,7 @@ export function createTaskStore(useCases: TaskUseCases) {
       set({ isRefreshing: true, error: null });
       try {
         const synced = await useCases.syncPendingMutations(userId);
-        const sortedSynced = sortTasksByDueDate(synced);
+        const sortedSynced = dedupeAndSort(synced);
         void syncTaskReminders(sortedSynced);
         set({
           tasks: sortedSynced,
@@ -112,7 +125,7 @@ export function createTaskStore(useCases: TaskUseCases) {
         const created = await useCases.createTask(userId, input);
         void scheduleTaskReminder(created);
         set((state) => ({
-          tasks: sortTasksByDueDate([created, ...state.tasks]),
+          tasks: upsertSortedTask(state.tasks, created),
           isSaving: false,
         }));
         return true;
@@ -131,9 +144,7 @@ export function createTaskStore(useCases: TaskUseCases) {
         const updated = await useCases.updateTask(userId, taskId, patch);
         void scheduleTaskReminder(updated);
         set((state) => ({
-          tasks: sortTasksByDueDate(
-            state.tasks.map((item) => (item.id === taskId ? updated : item))
-          ),
+          tasks: upsertSortedTask(state.tasks, updated),
           isSaving: false,
         }));
         return true;

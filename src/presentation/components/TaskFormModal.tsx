@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import DateTimePicker, {
   DateTimePickerEvent,
 } from '@react-native-community/datetimepicker';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Keyboard,
@@ -158,6 +158,7 @@ function TaskFormSheet({
   );
   const [formError, setFormError] = useState<string | null>(null);
   const [pickerMode, setPickerMode] = useState<'date' | 'time' | null>(null);
+  const submitLockRef = useRef(false);
 
   const eveningPreset = getTodayEvening();
   const isEveningToday = eveningPreset.getDate() === new Date().getDate();
@@ -191,21 +192,29 @@ function TaskFormSheet({
   };
 
   const handleSave = async () => {
+    if (submitLockRef.current || isSaving) {
+      return;
+    }
     const trimmed = title.trim();
     if (trimmed.length < 2) {
       setFormError('Enter a title of at least 2 characters.');
       return;
     }
+    submitLockRef.current = true;
     setFormError(null);
-    const ok = await onSubmit({
-      title: trimmed,
-      description: description.trim(),
-      dueDate: dueDate.getTime(),
-      priority,
-      ...(editingTask ? { completed } : {}),
-    });
-    if (ok) {
-      onClose();
+    try {
+      const ok = await onSubmit({
+        title: trimmed,
+        description: description.trim(),
+        dueDate: dueDate.getTime(),
+        priority,
+        ...(editingTask ? { completed } : {}),
+      });
+      if (ok) {
+        onClose();
+      }
+    } finally {
+      submitLockRef.current = false;
     }
   };
 

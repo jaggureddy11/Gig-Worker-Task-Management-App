@@ -167,4 +167,29 @@ describe('useTaskStore', () => {
     expect(store.getState().lastSyncedAt).not.toBeNull();
     unsubscribe();
   });
+
+  it('does not duplicate a task when snapshot fires during addTask', async () => {
+    const repo = new InMemoryTaskRepository();
+    const originalCreate = repo.createTask.bind(repo);
+    repo.createTask = async (userId, input) => {
+      const created = await originalCreate(userId, input);
+      // Simulate Firestore onSnapshot delivering the created task before addTask resolves.
+      repo.emitSnapshot(userId);
+      return created;
+    };
+
+    const store = createTaskStore(new TaskUseCases(repo));
+    const unsubscribe = store.getState().subscribeToTasks('u1');
+
+    await store.getState().addTask('u1', {
+      title: 'Unique task',
+      description: '',
+      dueDate: 15_000,
+      priority: 'medium',
+    });
+
+    expect(store.getState().tasks).toHaveLength(1);
+    expect(store.getState().tasks[0].title).toBe('Unique task');
+    unsubscribe();
+  });
 });
