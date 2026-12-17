@@ -30,6 +30,7 @@ const styles = StyleSheet.create({
     fontSize: 34,
     letterSpacing: -1.1,
     color: colors.textPrimary,
+    includeFontPadding: false,
   },
   brandLeadSm: {
     fontSize: 22,

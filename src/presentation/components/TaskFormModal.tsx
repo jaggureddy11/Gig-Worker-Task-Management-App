@@ -17,6 +17,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   CreateTaskInput,
   Task,
@@ -114,6 +115,7 @@ export function TaskFormModal({
       visible={visible}
       animationType="slide"
       transparent
+      statusBarTranslucent
       onRequestClose={onClose}
     >
       {visible ? (
@@ -145,6 +147,7 @@ function TaskFormSheet({
   onClose,
   onSubmit,
 }: TaskFormSheetProps) {
+  const insets = useSafeAreaInsets();
   const [title, setTitle] = useState(editingTask?.title ?? '');
   const [description, setDescription] = useState(editingTask?.description ?? '');
   const [priority, setPriority] = useState<TaskPriority>(
@@ -220,11 +223,16 @@ function TaskFormSheet({
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={styles.backdrop}
     >
       <Pressable style={styles.scrim} onPress={onClose} />
-      <View style={styles.sheet}>
+      <View
+        style={[
+          styles.sheet,
+          { paddingBottom: Math.max(insets.bottom, spacing.lg) + 6 },
+        ]}
+      >
         <View style={styles.handle} />
 
         <View style={styles.sheetHeader}>
@@ -525,7 +533,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.sm,
-    paddingBottom: Platform.OS === 'ios' ? spacing.xxxl : spacing.xl,
     gap: spacing.md,
   },
   handle: {

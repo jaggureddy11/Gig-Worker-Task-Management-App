@@ -100,6 +100,7 @@ export function FilterBar({
               accessibilityState={{ selected: active }}
             >
               <Text
+                numberOfLines={1}
                 style={[
                   styles.segmentText,
                   active && styles.segmentTextActive,

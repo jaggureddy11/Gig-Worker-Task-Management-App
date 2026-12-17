@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radii.xl,
     borderWidth: 1,
-    borderColor: colors.outline,
+    borderColor: '#EAE8E3',
     overflow: 'hidden',
   },
   menuRow: {

@@ -2,13 +2,13 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import {
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Task } from '../../domain/entities/Task';
 import { isTaskOverdue } from '../../domain/usecases/taskRules';
 import { colors, radii, spacing } from '../theme/tokens';
@@ -32,16 +32,24 @@ export function AlertsModal({
   onSelectTask,
   onFilterHighPriority,
 }: AlertsModalProps) {
+  const insets = useSafeAreaInsets();
+
   return (
     <Modal
       visible={visible}
       animationType="slide"
       transparent
+      statusBarTranslucent
       onRequestClose={onClose}
     >
       <View style={styles.backdrop}>
         <Pressable style={styles.scrim} onPress={onClose} />
-        <View style={styles.sheet}>
+        <View
+          style={[
+            styles.sheet,
+            { paddingBottom: Math.max(insets.bottom, spacing.lg) + 6 },
+          ]}
+        >
           <View style={styles.handle} />
 
           <View style={styles.header}>
@@ -135,7 +143,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.sm,
-    paddingBottom: Platform.OS === 'ios' ? spacing.xxxl : spacing.xl,
     gap: spacing.lg,
   },
   handle: {
@@ -187,7 +194,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.md,
     backgroundColor: colors.background,
     borderWidth: 1,
-    borderColor: colors.outline,
+    borderColor: '#EAE8E3',
   },
   statusDot: {
     width: 9,

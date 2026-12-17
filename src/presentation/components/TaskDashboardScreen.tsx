@@ -325,12 +325,14 @@ export function TaskDashboardScreen() {
       </View>
 
       {error ? (
-        <View style={styles.errorBanner}>
-          <Ionicons name="alert-circle" size={18} color={colors.danger} />
-          <Text style={styles.errorText}>{error}</Text>
-          <Pressable onPress={clearError} hitSlop={8}>
-            <Ionicons name="close" size={16} color={colors.danger} />
-          </Pressable>
+        <View style={styles.errorBannerWrap}>
+          <View style={styles.errorBanner}>
+            <Ionicons name="alert-circle" size={18} color={colors.danger} />
+            <Text style={styles.errorText}>{error}</Text>
+            <Pressable onPress={clearError} hitSlop={8}>
+              <Ionicons name="close" size={16} color={colors.danger} />
+            </Pressable>
+          </View>
         </View>
       ) : null}
 
@@ -538,18 +540,20 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
   },
+  errorBannerWrap: {
+    paddingHorizontal: spacing.lg,
+    marginBottom: spacing.sm,
+    maxWidth: 760,
+    width: '100%',
+    alignSelf: 'center',
+  },
   errorBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    marginHorizontal: spacing.lg,
-    marginBottom: spacing.sm,
     padding: spacing.md,
     borderRadius: radii.md,
     backgroundColor: colors.dangerContainer,
-    maxWidth: 728,
-    width: '100%',
-    alignSelf: 'center',
   },
   errorText: {
     flex: 1,
@@ -562,7 +566,7 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.xxl,
+    paddingBottom: spacing.xxxl,
     maxWidth: 760,
     width: '100%',
     alignSelf: 'center',
