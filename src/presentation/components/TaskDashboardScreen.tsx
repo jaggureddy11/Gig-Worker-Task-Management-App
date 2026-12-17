@@ -267,10 +267,10 @@ export function TaskDashboardScreen() {
             >
               <Ionicons
                 name={searchOpen ? 'close' : 'search-outline'}
-                size={19}
+                size={20}
                 color={
                   searchOpen || searchQuery.length > 0
-                    ? colors.onPrimary
+                    ? colors.accent
                     : colors.textPrimary
                 }
               />
@@ -281,7 +281,7 @@ export function TaskDashboardScreen() {
               style={styles.headerIconBtn}
               accessibilityLabel="Shift alerts"
             >
-              <Ionicons name="notifications-outline" size={20} color={colors.textPrimary} />
+              <Ionicons name="notifications-outline" size={21} color={colors.textPrimary} />
               {urgentTasks.length > 0 ? <View style={styles.alertDot} /> : null}
             </Pressable>
           </View>
@@ -359,6 +359,7 @@ export function TaskDashboardScreen() {
                   summary={summary}
                   activeStatus={statusFilter}
                   onSelectStatus={setStatusFilter}
+                  onOpenAlerts={() => setAlertsModalVisible(true)}
                 />
 
                 <FilterBar
@@ -385,12 +386,13 @@ export function TaskDashboardScreen() {
                 <Text style={styles.bucketCount}>{section.data.length}</Text>
               </View>
             )}
-            ItemSeparatorComponent={() => <View style={styles.separator} />}
             SectionSeparatorComponent={() => <View style={styles.sectionGap} />}
-            renderItem={({ item, section }) => (
+            renderItem={({ item, index, section }) => (
               <TaskCard
                 task={item}
                 sectionKey={section.key}
+                isFirst={index === 0}
+                isLast={index === section.data.length - 1}
                 onToggleComplete={(task) => toggleTaskCompletion(user.uid, task)}
                 onEdit={handleOpenEdit}
                 onDelete={(taskId) => deleteTask(user.uid, taskId)}
@@ -491,15 +493,11 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: radii.pill,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.outline,
     alignItems: 'center',
     justifyContent: 'center',
   },
   headerIconBtnActive: {
-    backgroundColor: colors.primaryDark,
-    borderColor: colors.primaryDark,
+    backgroundColor: colors.primaryContainer,
   },
   alertDot: {
     position: 'absolute',
@@ -510,7 +508,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
     backgroundColor: colors.accent,
     borderWidth: 1.5,
-    borderColor: colors.surface,
+    borderColor: colors.background,
   },
   headerSpacer: {
     width: 38,
@@ -554,14 +552,14 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   greetingTitle: {
-    fontSize: 23,
+    fontSize: 25,
     fontWeight: '800',
     color: colors.textPrimary,
-    letterSpacing: -0.5,
+    letterSpacing: -0.6,
   },
   greetingSub: {
     fontSize: 13.5,
-    color: colors.textSecondary,
+    color: colors.textMuted,
   },
   bucketHeader: {
     flexDirection: 'row',
@@ -569,13 +567,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingTop: spacing.sm,
     paddingBottom: 6,
+    paddingHorizontal: 2,
   },
   bucketTitle: {
-    fontSize: 13,
-    fontWeight: '800',
+    fontSize: 12.5,
+    fontWeight: '700',
     color: colors.textSecondary,
     textTransform: 'uppercase',
-    letterSpacing: 0.7,
+    letterSpacing: 0.8,
   },
   bucketTitleOverdue: {
     color: colors.danger,
@@ -585,11 +584,8 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: colors.textMuted,
   },
-  separator: {
-    height: 8,
-  },
   sectionGap: {
-    height: 6,
+    height: 8,
   },
   loadingState: {
     alignItems: 'center',

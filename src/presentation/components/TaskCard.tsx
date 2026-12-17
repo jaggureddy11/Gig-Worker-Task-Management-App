@@ -12,14 +12,21 @@ import { PriorityBadge } from './PriorityBadge';
 interface TaskCardProps {
   task: Task;
   sectionKey?: TaskSection['key'];
+  isFirst?: boolean;
+  isLast?: boolean;
   onToggleComplete: (task: Task) => void;
   onEdit: (task: Task) => void;
   onDelete: (taskId: string) => void;
 }
 
+/**
+ * Clean grouped task row inspired by Things 3 and Google Tasks.
+ */
 export function TaskCard({
   task,
   sectionKey,
+  isFirst = true,
+  isLast = true,
   onToggleComplete,
   onEdit,
   onDelete,
@@ -48,109 +55,134 @@ export function TaskCard({
   };
 
   return (
-    <Pressable
-      onPress={() => onEdit(task)}
-      style={({ pressed }) => [
-        styles.card,
-        task.completed && styles.cardCompleted,
-        pressed && styles.cardPressed,
+    <View
+      style={[
+        styles.rowWrapper,
+        isFirst && styles.rowFirst,
+        isLast && styles.rowLast,
+        !isLast && styles.rowWithBorderBottom,
       ]}
-      accessibilityRole="button"
-      accessibilityLabel={`Edit task ${task.title}`}
     >
       <Pressable
-        onPress={handleToggle}
-        hitSlop={8}
-        style={styles.checkboxHitArea}
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: task.completed }}
-        accessibilityLabel={`Mark ${task.title} as ${task.completed ? 'incomplete' : 'complete'}`}
+        onPress={() => onEdit(task)}
+        style={({ pressed }) => [
+          styles.row,
+          task.completed && styles.rowCompleted,
+          pressed && styles.rowPressed,
+        ]}
+        accessibilityRole="button"
+        accessibilityLabel={`Edit task ${task.title}`}
       >
-        <View
-          style={[
-            styles.circleCheck,
-            !task.completed && { borderColor: ringColor },
-            task.completed && styles.circleCheckDone,
-          ]}
+        <Pressable
+          onPress={handleToggle}
+          hitSlop={8}
+          style={styles.checkboxHitArea}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: task.completed }}
+          accessibilityLabel={`Mark ${task.title} as ${task.completed ? 'incomplete' : 'complete'}`}
         >
-          {task.completed ? (
-            <Ionicons name="checkmark" size={14} color={colors.onPrimary} />
+          <View
+            style={[
+              styles.circleCheck,
+              !task.completed && { borderColor: ringColor },
+              task.completed && styles.circleCheckDone,
+            ]}
+          >
+            {task.completed ? (
+              <Ionicons name="checkmark" size={14} color={colors.onPrimary} />
+            ) : null}
+          </View>
+        </Pressable>
+
+        <View style={styles.content}>
+          <View style={styles.topRow}>
+            <Text
+              style={[styles.title, task.completed && styles.titleCompleted]}
+              numberOfLines={2}
+            >
+              {task.title}
+            </Text>
+            <PriorityBadge priority={task.priority} compact />
+          </View>
+
+          {task.description.length > 0 ? (
+            <Text
+              style={[styles.description, task.completed && styles.descriptionCompleted]}
+              numberOfLines={1}
+            >
+              {task.description}
+            </Text>
           ) : null}
+
+          <View style={styles.metaRow}>
+            <View style={styles.duePill}>
+              <Ionicons
+                name={overdue ? 'alert-circle-outline' : 'time-outline'}
+                size={12.5}
+                color={overdue ? colors.danger : colors.textMuted}
+              />
+              <Text style={[styles.dueText, overdue && styles.dueTextOverdue]}>
+                {dueLabel}
+              </Text>
+            </View>
+
+            <View style={styles.actionsRow}>
+              {task.syncStatus === 'pending' ? (
+                <View style={styles.syncBadge}>
+                  <Ionicons name="cloud-upload-outline" size={11} color={colors.warning} />
+                  <Text style={styles.syncText}>Local</Text>
+                </View>
+              ) : null}
+
+              <Pressable
+                onPress={confirmDelete}
+                hitSlop={10}
+                style={styles.deleteBtn}
+                accessibilityLabel="Delete task"
+              >
+                <Ionicons name="trash-outline" size={15} color={colors.textMuted} />
+              </Pressable>
+            </View>
+          </View>
         </View>
       </Pressable>
-
-      <View style={styles.content}>
-        <View style={styles.topRow}>
-          <Text
-            style={[styles.title, task.completed && styles.titleCompleted]}
-            numberOfLines={2}
-          >
-            {task.title}
-          </Text>
-          <PriorityBadge priority={task.priority} compact />
-        </View>
-
-        {task.description.length > 0 ? (
-          <Text
-            style={[styles.description, task.completed && styles.descriptionCompleted]}
-            numberOfLines={1}
-          >
-            {task.description}
-          </Text>
-        ) : null}
-
-        <View style={styles.metaRow}>
-          <View style={styles.duePill}>
-            <Ionicons
-              name={overdue ? 'alert-circle-outline' : 'time-outline'}
-              size={13}
-              color={overdue ? colors.danger : colors.textMuted}
-            />
-            <Text style={[styles.dueText, overdue && styles.dueTextOverdue]}>
-              {dueLabel}
-            </Text>
-          </View>
-
-          <View style={styles.actionsRow}>
-            {task.syncStatus === 'pending' ? (
-              <View style={styles.syncBadge}>
-                <Ionicons name="cloud-upload-outline" size={11} color={colors.warning} />
-                <Text style={styles.syncText}>Local</Text>
-              </View>
-            ) : null}
-
-            <Pressable
-              onPress={confirmDelete}
-              hitSlop={10}
-              style={styles.deleteBtn}
-              accessibilityLabel="Delete task"
-            >
-              <Ionicons name="trash-outline" size={15} color={colors.textMuted} />
-            </Pressable>
-          </View>
-        </View>
-      </View>
-    </Pressable>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    flexDirection: 'row',
+  rowWrapper: {
     backgroundColor: colors.surface,
-    borderRadius: 14,
-    borderWidth: 1,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
     borderColor: '#EAE8E3',
-    paddingVertical: 13,
+    overflow: 'hidden',
+  },
+  rowFirst: {
+    borderTopWidth: 1,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+  },
+  rowLast: {
+    borderBottomWidth: 1,
+    borderBottomLeftRadius: 16,
+    borderBottomRightRadius: 16,
+  },
+  rowWithBorderBottom: {
+    borderBottomWidth: 1,
+    borderBottomColor: '#F2F0EB',
+  },
+  row: {
+    flexDirection: 'row',
+    paddingVertical: 14,
     paddingRight: 14,
     paddingLeft: 4,
     alignItems: 'flex-start',
   },
-  cardCompleted: {
-    backgroundColor: '#FAFAF8',
-    opacity: 0.78,
+  rowCompleted: {
+    opacity: 0.72,
   },
-  cardPressed: {
+  rowPressed: {
     backgroundColor: '#FAF9F6',
   },
   checkboxHitArea: {
@@ -245,6 +277,6 @@ const styles = StyleSheet.create({
   },
   deleteBtn: {
     padding: 4,
-    opacity: 0.7,
+    opacity: 0.65,
   },
 });

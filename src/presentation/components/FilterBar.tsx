@@ -9,11 +9,11 @@ import {
   View,
 } from 'react-native';
 import {
-  TaskPriority,
   TaskPriorityFilter,
   TaskStatusFilter,
 } from '../../domain/entities/Task';
 import {
+  cardElevation,
   colors,
   priorityTheme,
   radii,
@@ -31,20 +31,22 @@ interface FilterBarProps {
   onSearchChange: (query: string) => void;
 }
 
-const STATUS_CHIPS: { value: TaskStatusFilter; label: string }[] = [
+const STATUS_OPTIONS: { value: TaskStatusFilter; label: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'pending', label: 'Open' },
   { value: 'completed', label: 'Done' },
 ];
 
-const PRIORITY_CHIPS: { value: TaskPriority; label: string }[] = [
+const PRIORITY_OPTIONS: { value: TaskPriorityFilter; label: string }[] = [
+  { value: 'all', label: 'All Priorities' },
   { value: 'high', label: 'High' },
   { value: 'medium', label: 'Medium' },
   { value: 'low', label: 'Low' },
 ];
 
 /**
- * Single-row unified status + priority filter strip with an expandable search bar.
+ * Calm segmented status bar paired with borderless priority tabs and
+ * an on-demand search bar.
  */
 export function FilterBar({
   statusFilter,
@@ -83,51 +85,60 @@ export function FilterBar({
         </View>
       ) : null}
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.chipRow}
-      >
-        {STATUS_CHIPS.map((chip) => {
-          const active = statusFilter === chip.value;
+      <View style={styles.segmentedTrack}>
+        {STATUS_OPTIONS.map((option) => {
+          const active = statusFilter === option.value;
           return (
             <Pressable
-              key={chip.value}
-              onPress={() => onStatusChange(chip.value)}
-              style={[styles.chip, active && styles.chipActive]}
+              key={option.value}
+              onPress={() => onStatusChange(option.value)}
+              style={[
+                styles.segmentItem,
+                active && [styles.segmentItemActive, cardElevation(1)],
+              ]}
               accessibilityRole="button"
               accessibilityState={{ selected: active }}
             >
-              <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                {chip.label}
+              <Text
+                style={[
+                  styles.segmentText,
+                  active && styles.segmentTextActive,
+                ]}
+              >
+                {option.label}
               </Text>
             </Pressable>
           );
         })}
+      </View>
 
-        <View style={styles.divider} />
-
-        {PRIORITY_CHIPS.map((chip) => {
-          const active = priorityFilter === chip.value;
-          const dotColor = priorityTheme[chip.value].color;
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.priorityRow}
+      >
+        {PRIORITY_OPTIONS.map((option) => {
+          const active = priorityFilter === option.value;
+          const dotColor =
+            option.value === 'all' ? null : priorityTheme[option.value].color;
           return (
             <Pressable
-              key={chip.value}
-              onPress={() =>
-                onPriorityChange(active ? 'all' : chip.value)
-              }
-              style={[styles.chip, active && styles.chipActive]}
+              key={option.value}
+              onPress={() => onPriorityChange(option.value)}
+              style={[styles.priorityTab, active && styles.priorityTabActive]}
               accessibilityRole="button"
               accessibilityState={{ selected: active }}
             >
-              <View
+              {dotColor ? (
+                <View style={[styles.dot, { backgroundColor: dotColor }]} />
+              ) : null}
+              <Text
                 style={[
-                  styles.dot,
-                  { backgroundColor: active ? colors.onPrimary : dotColor },
+                  styles.priorityText,
+                  active && styles.priorityTextActive,
                 ]}
-              />
-              <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                {chip.label}
+              >
+                {option.label}
               </Text>
             </Pressable>
           );
@@ -139,7 +150,7 @@ export function FilterBar({
 
 const styles = StyleSheet.create({
   wrapper: {
-    gap: spacing.sm,
+    gap: 10,
   },
   searchBox: {
     flexDirection: 'row',
@@ -148,7 +159,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.outline,
-    borderRadius: radii.md,
+    borderRadius: 12,
     paddingHorizontal: spacing.md,
     height: 42,
   },
@@ -158,45 +169,60 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     paddingVertical: 0,
   },
-  chipRow: {
+  segmentedTrack: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingVertical: 2,
+    backgroundColor: colors.surfaceSubtle,
+    borderRadius: 12,
+    padding: 3,
+    gap: 3,
   },
-  chip: {
-    flexDirection: 'row',
+  segmentItem: {
+    flex: 1,
+    paddingVertical: 8,
+    borderRadius: 9,
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 13,
-    paddingVertical: 7,
-    borderRadius: radii.pill,
+    justifyContent: 'center',
+  },
+  segmentItemActive: {
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.outline,
   },
-  chipActive: {
-    backgroundColor: colors.primaryDark,
-    borderColor: colors.primaryDark,
+  segmentText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.textSecondary,
+  },
+  segmentTextActive: {
+    color: colors.textPrimary,
+    fontWeight: '700',
+  },
+  priorityRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  priorityTab: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: radii.pill,
+  },
+  priorityTabActive: {
+    backgroundColor: colors.primaryContainer,
   },
   dot: {
     width: 7,
     height: 7,
     borderRadius: radii.pill,
   },
-  chipText: {
+  priorityText: {
     fontSize: 12.5,
     fontWeight: '600',
-    color: colors.textSecondary,
+    color: colors.textMuted,
   },
-  chipTextActive: {
-    color: colors.onPrimary,
+  priorityTextActive: {
+    color: colors.accent,
     fontWeight: '700',
-  },
-  divider: {
-    width: 1,
-    height: 18,
-    backgroundColor: colors.outlineStrong,
-    marginHorizontal: 4,
   },
 });

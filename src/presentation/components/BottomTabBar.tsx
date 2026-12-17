@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, radii, spacing } from '../theme/tokens';
+import { cardElevation, colors, radii, spacing } from '../theme/tokens';
 
 export type DashboardTab = 'home' | 'profile';
 
@@ -16,7 +16,8 @@ interface BottomTabBarProps {
 }
 
 /**
- * Minimalist 4-item bottom bar with an elevated Add action pill.
+ * Clean bottom app bar with 3 navigation tabs and a prominent Signal Tangerine
+ * "+ New" action pill modeled after Google Tasks.
  */
 export function BottomTabBar({
   activeTab,
@@ -31,81 +32,86 @@ export function BottomTabBar({
   return (
     <View style={[styles.container, { paddingBottom: Math.max(insets.bottom, 10) }]}>
       <View style={styles.innerRow}>
-        <Pressable
-          onPress={onSelectHome}
-          style={styles.tabItem}
-          accessibilityRole="button"
-          accessibilityState={{ selected: activeTab === 'home' }}
-        >
-          <Ionicons
-            name={activeTab === 'home' ? 'home' : 'home-outline'}
-            size={21}
-            color={activeTab === 'home' ? colors.primary : colors.textMuted}
-          />
-          <Text
-            style={[
-              styles.tabLabel,
-              activeTab === 'home' && styles.tabLabelActive,
-            ]}
+        <View style={styles.navGroup}>
+          <Pressable
+            onPress={onSelectHome}
+            style={styles.tabItem}
+            accessibilityRole="button"
+            accessibilityState={{ selected: activeTab === 'home' }}
           >
-            Home
-          </Text>
-        </Pressable>
+            <Ionicons
+              name={activeTab === 'home' ? 'home' : 'home-outline'}
+              size={20}
+              color={activeTab === 'home' ? colors.primary : colors.textMuted}
+            />
+            <Text
+              style={[
+                styles.tabLabel,
+                activeTab === 'home' && styles.tabLabelActive,
+              ]}
+            >
+              Tasks
+            </Text>
+          </Pressable>
+
+          <Pressable
+            onPress={onOpenFilters}
+            style={styles.tabItem}
+            accessibilityRole="button"
+            accessibilityLabel="Open filters"
+          >
+            <View>
+              <Ionicons
+                name={hasActiveFilters ? 'funnel' : 'funnel-outline'}
+                size={19}
+                color={hasActiveFilters ? colors.accent : colors.textMuted}
+              />
+              {hasActiveFilters ? <View style={styles.filterBadgeDot} /> : null}
+            </View>
+            <Text
+              style={[
+                styles.tabLabel,
+                hasActiveFilters && styles.tabLabelAccent,
+              ]}
+            >
+              Filters
+            </Text>
+          </Pressable>
+
+          <Pressable
+            onPress={onSelectProfile}
+            style={styles.tabItem}
+            accessibilityRole="button"
+            accessibilityState={{ selected: activeTab === 'profile' }}
+          >
+            <Ionicons
+              name={activeTab === 'profile' ? 'person' : 'person-outline'}
+              size={20}
+              color={activeTab === 'profile' ? colors.primary : colors.textMuted}
+            />
+            <Text
+              style={[
+                styles.tabLabel,
+                activeTab === 'profile' && styles.tabLabelActive,
+              ]}
+            >
+              Profile
+            </Text>
+          </Pressable>
+        </View>
 
         <Pressable
           onPress={onOpenAdd}
-          style={styles.addItem}
+          style={({ pressed }) => [
+            styles.newTaskPill,
+            cardElevation(1),
+            pressed && styles.newTaskPillPressed,
+          ]}
           accessibilityRole="button"
-          accessibilityLabel="Add task"
+          accessibilityLabel="Add new task"
         >
-          <View style={styles.addPill}>
-            <Ionicons name="add" size={22} color={colors.onPrimary} />
-          </View>
-        </Pressable>
-
-        <Pressable
-          onPress={onOpenFilters}
-          style={styles.tabItem}
-          accessibilityRole="button"
-          accessibilityLabel="Open filters"
-        >
-          <View>
-            <Ionicons
-              name={hasActiveFilters ? 'funnel' : 'funnel-outline'}
-              size={20}
-              color={hasActiveFilters ? colors.accent : colors.textMuted}
-            />
-            {hasActiveFilters ? <View style={styles.filterBadgeDot} /> : null}
-          </View>
-          <Text
-            style={[
-              styles.tabLabel,
-              hasActiveFilters && styles.tabLabelAccent,
-            ]}
-          >
-            Filters
-          </Text>
-        </Pressable>
-
-        <Pressable
-          onPress={onSelectProfile}
-          style={styles.tabItem}
-          accessibilityRole="button"
-          accessibilityState={{ selected: activeTab === 'profile' }}
-        >
-          <Ionicons
-            name={activeTab === 'profile' ? 'person' : 'person-outline'}
-            size={21}
-            color={activeTab === 'profile' ? colors.primary : colors.textMuted}
-          />
-          <Text
-            style={[
-              styles.tabLabel,
-              activeTab === 'profile' && styles.tabLabelActive,
-            ]}
-          >
-            Profile
-          </Text>
+          <Ionicons name="add" size={20} color={colors.onPrimary} />
+          <Text style={styles.newTaskText}>New Task</Text>
         </Pressable>
       </View>
     </View>
@@ -116,38 +122,31 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.surface,
     borderTopWidth: 1,
-    borderTopColor: colors.outline,
-    paddingTop: spacing.xs,
+    borderTopColor: '#EAE8E3',
+    paddingTop: spacing.sm,
   },
   innerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-around',
+    justifyContent: 'space-between',
     maxWidth: 760,
     width: '100%',
     alignSelf: 'center',
-    paddingHorizontal: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    gap: spacing.md,
+  },
+  navGroup: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
   },
   tabItem: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 3,
-    paddingVertical: 6,
-  },
-  addItem: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
     paddingVertical: 4,
-  },
-  addPill: {
-    width: 48,
-    height: 36,
-    borderRadius: 12,
-    backgroundColor: colors.primaryDark,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   tabLabel: {
     fontSize: 11,
@@ -170,5 +169,22 @@ const styles = StyleSheet.create({
     height: 7,
     borderRadius: radii.pill,
     backgroundColor: colors.accent,
+  },
+  newTaskPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.primaryDark,
+    paddingHorizontal: 16,
+    height: 42,
+    borderRadius: 14,
+  },
+  newTaskPillPressed: {
+    opacity: 0.9,
+  },
+  newTaskText: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: colors.onPrimary,
   },
 });
