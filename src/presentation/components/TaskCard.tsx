@@ -139,7 +139,7 @@ export function TaskCard({
                 style={styles.deleteBtn}
                 accessibilityLabel="Delete task"
               >
-                <Ionicons name="trash-outline" size={15} color={colors.textMuted} />
+                <Ionicons name="trash-outline" size={16} color={colors.danger} />
               </Pressable>
             </View>
           </View>
@@ -272,6 +272,6 @@ const styles = StyleSheet.create({
   },
   deleteBtn: {
     padding: 4,
-    opacity: 0.45,
+    opacity: 0.85,
   },
 });
