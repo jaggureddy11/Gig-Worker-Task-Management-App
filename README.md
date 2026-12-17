@@ -8,11 +8,11 @@
 
 ## Features
 
-- **Authentication**: Email/Password sign-up & login, Google Sign-In, password reset, and friendly Firebase error handling, plus an offline guest demo mode.
-- **Task Management**: Create, edit, delete, and mark tasks complete/incomplete with title, description, due date & time, and priority (`low`, `medium`, `high`).
-- **Sorting & Filtering**: Tasks sorted earliest to latest across date groups (`Overdue`, `Today`, `Tomorrow`, `Upcoming`), with filters for status, priority, and search.
-- **Offline-First Sync**: Instant local persistence with `AsyncStorage`, real-time Cloud Firestore replication (`users/{uid}/tasks`), and automatic outbox replay on reconnect.
-- **Reminders**: Local due-date notifications scheduled via `expo-notifications`.
+- **Authentication**: Email/Password and Google sign-in via Firebase Auth.
+- **Task Management**: Create, edit, delete, and complete tasks with due dates and priority levels.
+- **Sorting & Filtering**: Sorted earliest to latest, with status, priority, and search filters.
+- **Offline Sync**: Local `AsyncStorage` persistence synced with Cloud Firestore.
+- **Reminders**: Local due-date notifications via `expo-notifications`.
 
 ## Tech Stack
 
