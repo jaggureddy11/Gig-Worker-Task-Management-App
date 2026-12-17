@@ -139,3 +139,14 @@ export async function scheduleTaskReminder(task: Task): Promise<void> {
     // Ignore scheduling failure on unsupported environments.
   }
 }
+
+export async function syncTaskReminders(tasks: Task[]): Promise<void> {
+  if (Platform.OS === 'web' || tasks.length === 0) {
+    return;
+  }
+  const granted = await hasNotificationPermission();
+  if (!granted) {
+    return;
+  }
+  await Promise.all(tasks.map((task) => scheduleTaskReminder(task)));
+}

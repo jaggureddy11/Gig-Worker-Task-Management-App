@@ -59,6 +59,20 @@ export class LocalTaskStorage {
     await this.saveOutbox(userId, deduplicated);
   }
 
+  async clearMutation(userId: string, taskId: string): Promise<void> {
+    const existing = await this.loadOutbox(userId);
+    if (existing.length === 0) {
+      return;
+    }
+    const filtered = existing.filter((item) => {
+      const itemId = item.type === 'upsert' ? item.task.id : item.taskId;
+      return itemId !== taskId;
+    });
+    if (filtered.length !== existing.length) {
+      await this.saveOutbox(userId, filtered);
+    }
+  }
+
   async seedDemoTasksIfFirstRun(userId: string): Promise<Task[]> {
     const alreadySeeded = await AsyncStorage.getItem(demoSeededKey(userId));
     if (alreadySeeded === 'true') {

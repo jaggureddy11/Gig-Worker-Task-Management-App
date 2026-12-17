@@ -22,6 +22,15 @@ export class TaskUseCases {
     return sortTasksByDueDate(tasks);
   }
 
+  subscribeTasks(userId: string, onTasks: (tasks: Task[]) => void): () => void {
+    if (!this.repository.subscribeTasks) {
+      return () => {};
+    }
+    return this.repository.subscribeTasks(userId, (tasks) => {
+      onTasks(sortTasksByDueDate(tasks));
+    });
+  }
+
   async createTask(userId: string, input: CreateTaskInput): Promise<Task> {
     const validInput = validateCreateTaskInput(input);
     return this.repository.createTask(userId, validInput);

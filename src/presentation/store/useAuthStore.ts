@@ -130,8 +130,8 @@ export function createAuthStore(useCases: AuthUseCases) {
       set({
         user: {
           uid: 'demo_gig_worker',
-          email: 'rider@gigpulse.demo',
-          displayName: 'Alex (Demo Rider)',
+          email: 'demo@gig.app',
+          displayName: 'Guest User',
           isDemo: true,
         },
         isInitializing: false,

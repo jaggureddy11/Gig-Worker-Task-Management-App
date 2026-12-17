@@ -7,6 +7,19 @@ import { createTaskStore } from '../src/presentation/store/useTaskStore';
 class InMemoryTaskRepository implements TaskRepository {
   public tasks: Task[] = [];
   public failNextUpdate = false;
+  private listeners = new Set<(tasks: Task[]) => void>();
+
+  emitSnapshot(userId: string) {
+    const userTasks = this.tasks.filter((t) => t.userId === userId);
+    this.listeners.forEach((cb) => cb(userTasks));
+  }
+
+  subscribeTasks(_userId: string, onTasks: (tasks: Task[]) => void): () => void {
+    this.listeners.add(onTasks);
+    return () => {
+      this.listeners.delete(onTasks);
+    };
+  }
 
   async getCachedTasks(userId: string): Promise<Task[]> {
     return this.tasks.filter((t) => t.userId === userId);
@@ -115,5 +128,43 @@ describe('useTaskStore', () => {
 
     await store.getState().deleteTask('u1', taskId);
     expect(store.getState().tasks).toHaveLength(0);
+  });
+
+  it('keeps store sorted when real-time snapshot updates arrive', () => {
+    const repo = new InMemoryTaskRepository();
+    const store = createTaskStore(new TaskUseCases(repo));
+
+    const unsubscribe = store.getState().subscribeToTasks('u1');
+    repo.tasks = [
+      {
+        id: 't2',
+        userId: 'u1',
+        title: 'Second task',
+        description: '',
+        dueDate: 30_000,
+        priority: 'low',
+        completed: false,
+        createdAt: 1000,
+        updatedAt: 1000,
+        syncStatus: 'synced',
+      },
+      {
+        id: 't1',
+        userId: 'u1',
+        title: 'First task',
+        description: '',
+        dueDate: 10_000,
+        priority: 'high',
+        completed: false,
+        createdAt: 1000,
+        updatedAt: 1000,
+        syncStatus: 'synced',
+      },
+    ];
+    repo.emitSnapshot('u1');
+
+    expect(store.getState().tasks.map((t) => t.id)).toEqual(['t1', 't2']);
+    expect(store.getState().lastSyncedAt).not.toBeNull();
+    unsubscribe();
   });
 });

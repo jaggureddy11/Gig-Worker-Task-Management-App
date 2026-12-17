@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import {
   cancelTaskReminder,
   scheduleTaskReminder,
+  syncTaskReminders,
 } from '../../data/notifications/notificationService';
 import {
   CreateTaskInput,
@@ -26,6 +27,7 @@ export interface TaskState {
   error: string | null;
   lastSyncedAt: number | null;
   loadTasks: (userId: string) => Promise<void>;
+  subscribeToTasks: (userId: string) => () => void;
   refreshTasks: (userId: string) => Promise<void>;
   addTask: (userId: string, input: CreateTaskInput) => Promise<boolean>;
   editTask: (userId: string, taskId: string, patch: UpdateTaskInput) => Promise<boolean>;
@@ -60,8 +62,10 @@ export function createTaskStore(useCases: TaskUseCases) {
           set({ tasks: sortTasksByDueDate(cached) });
         }
         const latest = await useCases.fetchTasks(userId);
+        const sortedLatest = sortTasksByDueDate(latest);
+        void syncTaskReminders(sortedLatest);
         set({
-          tasks: sortTasksByDueDate(latest),
+          tasks: sortedLatest,
           isLoading: false,
           lastSyncedAt: Date.now(),
         });
@@ -73,12 +77,24 @@ export function createTaskStore(useCases: TaskUseCases) {
       }
     },
 
+    subscribeToTasks: (userId) =>
+      useCases.subscribeTasks(userId, (incoming) => {
+        const sorted = sortTasksByDueDate(incoming);
+        void syncTaskReminders(sorted);
+        set({
+          tasks: sorted,
+          lastSyncedAt: Date.now(),
+        });
+      }),
+
     refreshTasks: async (userId) => {
       set({ isRefreshing: true, error: null });
       try {
         const synced = await useCases.syncPendingMutations(userId);
+        const sortedSynced = sortTasksByDueDate(synced);
+        void syncTaskReminders(sortedSynced);
         set({
-          tasks: sortTasksByDueDate(synced),
+          tasks: sortedSynced,
           isRefreshing: false,
           lastSyncedAt: Date.now(),
         });

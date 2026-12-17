@@ -65,5 +65,8 @@ describe('OfflineFirstTaskRepository & LocalTaskStorage', () => {
     if (outbox[0].type === 'upsert') {
       expect(outbox[0].task.title).toBe('Updated version');
     }
+
+    await storage.clearMutation('uid-1', 'task-1');
+    expect(await storage.loadOutbox('uid-1')).toHaveLength(0);
   });
 });

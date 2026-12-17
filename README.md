@@ -13,14 +13,14 @@ A production-ready React Native (Expo SDK 58 + TypeScript) task management appli
   - Email/password registration, sign-in, password reset (`sendPasswordResetEmail`), and Google Sign-In (`GoogleAuthProvider`).
   - Native session persistence via `initializeAuth` + `getReactNativePersistence(AsyncStorage)` and human-friendly Firebase error mapping.
   - Built-in **Offline Demo Mode** fallback when exploring without credentials.
-- **Full Task CRUD, Reminders & Offline-First Sync**
+- **Full Task CRUD, Reminders & Real-Time Offline-First Sync**
   - Create, edit, delete, and toggle completion with haptic feedback (`expo-haptics`).
   - Fields: **Title**, **Description**, **Due Date & Time** (quick presets, native iOS/Android `DateTimePicker`, and Web `datetime-local`), and **Priority** (`low`, `medium`, `high`).
-  - Instant `AsyncStorage` local persistence + Cloud Firestore replication (`users/{uid}/tasks/{taskId}`) with an outbox queue for offline mutations.
-  - Automatic local reminder scheduling for tasks with upcoming due dates (`expo-notifications`).
+  - Instant `AsyncStorage` local persistence + Cloud Firestore replication (`users/{uid}/tasks/{taskId}`) with live `onSnapshot` multi-device sync, an offline outbox queue, and automatic replay on foreground/network reconnect.
+  - Automatic local reminder scheduling & sync for upcoming due dates (`expo-notifications`).
 - **Chronological Grouping, Filtering & Alerts**
   - Grouped by due-date buckets (**Overdue**, **Earlier**, **Today**, **Tomorrow**, **Upcoming**) sorted strictly **earliest to latest**.
-  - Filter by **Status** (`All`, `Open`, `Done`), **Priority** (`High`, `Medium`, `Low`), keyword search, interactive summary cards, and a **Shift Alerts** sheet for overdue/high-priority tasks.
+  - Filter by **Status** (`All`, `Open`, `Done`), **Priority** (`High`, `Medium`, `Low`), keyword search, inline open/done/overdue summary, and an **Alerts** sheet for overdue/high-priority tasks.
 
 ---
 

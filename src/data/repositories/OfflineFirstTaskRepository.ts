@@ -3,6 +3,7 @@ import {
   deleteDoc,
   doc,
   getDocs,
+  onSnapshot,
   setDoc,
 } from 'firebase/firestore';
 import { CreateTaskInput, Task, UpdateTaskInput } from '../../domain/entities/Task';
@@ -42,11 +43,30 @@ function toFirestorePayload(task: Task): FirestoreTaskPayload {
   };
 }
 
+function mapFirestoreDoc(
+  id: string,
+  data: Partial<FirestoreTaskPayload>,
+  fallbackUserId: string
+): Task {
+  return {
+    id,
+    userId: data.userId ?? fallbackUserId,
+    title: data.title ?? 'Untitled Task',
+    description: data.description ?? '',
+    dueDate: typeof data.dueDate === 'number' ? data.dueDate : Date.now(),
+    priority: data.priority ?? 'medium',
+    completed: Boolean(data.completed),
+    createdAt: typeof data.createdAt === 'number' ? data.createdAt : Date.now(),
+    updatedAt: typeof data.updatedAt === 'number' ? data.updatedAt : Date.now(),
+    syncStatus: 'synced',
+  };
+}
+
 /**
  * Offline-first TaskRepository:
- * - Persists every change immediately to AsyncStorage so gig workers never lose state offline.
+ * - Persists every change immediately to AsyncStorage so workers never lose state offline.
  * - Replicates to Cloud Firestore (`users/{uid}/tasks/{taskId}`) when Firebase is configured & online.
- * - Queues failed remote writes in an outbox and replays them on next sync/fetch.
+ * - Streams real-time updates via `onSnapshot` and replays queued outbox mutations on reconnect.
  */
 export class OfflineFirstTaskRepository implements TaskRepository {
   constructor(private readonly localStorage: LocalTaskStorage) {}
@@ -82,21 +102,9 @@ export class OfflineFirstTaskRepository implements TaskRepository {
     try {
       await this.flushOutbox(userId);
       const snapshot = await getDocs(this.getUserTasksCollection(userId));
-      const remoteTasks: Task[] = snapshot.docs.map((item) => {
-        const data = item.data() as Partial<FirestoreTaskPayload>;
-        return {
-          id: item.id,
-          userId: data.userId ?? userId,
-          title: data.title ?? 'Untitled Task',
-          description: data.description ?? '',
-          dueDate: typeof data.dueDate === 'number' ? data.dueDate : Date.now(),
-          priority: data.priority ?? 'medium',
-          completed: Boolean(data.completed),
-          createdAt: typeof data.createdAt === 'number' ? data.createdAt : Date.now(),
-          updatedAt: typeof data.updatedAt === 'number' ? data.updatedAt : Date.now(),
-          syncStatus: 'synced',
-        };
-      });
+      const remoteTasks: Task[] = snapshot.docs.map((item) =>
+        mapFirestoreDoc(item.id, item.data() as Partial<FirestoreTaskPayload>, userId)
+      );
 
       const remainingOutbox = await this.localStorage.loadOutbox(userId);
       const mergedTasks = this.applyOutbox(remoteTasks, remainingOutbox);
@@ -106,6 +114,30 @@ export class OfflineFirstTaskRepository implements TaskRepository {
       // Offline or transient Firestore error: keep serving local cache cleanly.
       return this.localStorage.loadTasks(userId);
     }
+  }
+
+  subscribeTasks(userId: string, onTasks: (tasks: Task[]) => void): () => void {
+    if (!this.isRemoteEnabled(userId)) {
+      return () => {};
+    }
+
+    return onSnapshot(
+      this.getUserTasksCollection(userId),
+      (snapshot) => {
+        void (async () => {
+          const remoteTasks: Task[] = snapshot.docs.map((item) =>
+            mapFirestoreDoc(item.id, item.data() as Partial<FirestoreTaskPayload>, userId)
+          );
+          const remainingOutbox = await this.localStorage.loadOutbox(userId);
+          const mergedTasks = this.applyOutbox(remoteTasks, remainingOutbox);
+          await this.localStorage.saveTasks(userId, mergedTasks);
+          onTasks(mergedTasks);
+        })();
+      },
+      () => {
+        // Ignore transient offline listener errors; local cache stays active.
+      }
+    );
   }
 
   async createTask(userId: string, input: CreateTaskInput): Promise<Task> {
@@ -134,6 +166,7 @@ export class OfflineFirstTaskRepository implements TaskRepository {
 
     try {
       await setDoc(this.getTaskDocRef(userId, newTask.id), toFirestorePayload(newTask));
+      await this.localStorage.clearMutation(userId, newTask.id);
       const syncedTask: Task = { ...newTask, syncStatus: 'synced' };
       await this.replaceLocalTask(userId, syncedTask);
       return syncedTask;
@@ -172,6 +205,7 @@ export class OfflineFirstTaskRepository implements TaskRepository {
       await setDoc(this.getTaskDocRef(userId, taskId), toFirestorePayload(updatedTask), {
         merge: true,
       });
+      await this.localStorage.clearMutation(userId, taskId);
       const syncedTask: Task = { ...updatedTask, syncStatus: 'synced' };
       await this.replaceLocalTask(userId, syncedTask);
       return syncedTask;
@@ -196,6 +230,7 @@ export class OfflineFirstTaskRepository implements TaskRepository {
 
     try {
       await deleteDoc(this.getTaskDocRef(userId, taskId));
+      await this.localStorage.clearMutation(userId, taskId);
     } catch {
       await this.localStorage.enqueueMutation(userId, {
         type: 'delete',

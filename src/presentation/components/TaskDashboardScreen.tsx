@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
+  AppState,
   Easing,
   Platform,
   Pressable,
@@ -68,6 +69,7 @@ export function TaskDashboardScreen() {
     isSaving,
     error,
     loadTasks,
+    subscribeToTasks,
     refreshTasks,
     addTask,
     editTask,
@@ -156,10 +158,37 @@ export function TaskDashboardScreen() {
   }, [phase, bodyOpacity, bodyTranslateY]);
 
   useEffect(() => {
-    if (user?.uid) {
-      void loadTasks(user.uid);
+    const uid = user?.uid;
+    if (!uid) {
+      reset();
+      return;
     }
-  }, [user?.uid, loadTasks]);
+
+    void loadTasks(uid);
+    const unsubscribeRemote = subscribeToTasks(uid);
+
+    const appStateSub = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        void refreshTasks(uid);
+      }
+    });
+
+    const handleWebOnline = () => {
+      void refreshTasks(uid);
+    };
+
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      window.addEventListener('online', handleWebOnline);
+    }
+
+    return () => {
+      unsubscribeRemote();
+      appStateSub.remove();
+      if (Platform.OS === 'web' && typeof window !== 'undefined') {
+        window.removeEventListener('online', handleWebOnline);
+      }
+    };
+  }, [user?.uid, loadTasks, subscribeToTasks, refreshTasks, reset]);
 
   const summary = useMemo(() => computeTaskSummary(tasks), [tasks]);
 
