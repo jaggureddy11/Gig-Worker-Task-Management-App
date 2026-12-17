@@ -55,29 +55,29 @@ export const priorityTheme: Record<
     color: string;
     background: string;
     border: string;
-    icon: 'flame' | 'time' | 'leaf';
+    icon: 'alert-circle-outline' | 'remove-outline' | 'chevron-down-outline';
   }
 > = {
   high: {
     label: 'High',
     color: '#BE123C',
-    background: '#FFE4E6',
-    border: '#FDA4AF',
-    icon: 'flame',
+    background: '#FEF2F2',
+    border: '#FECACA',
+    icon: 'alert-circle-outline',
   },
   medium: {
     label: 'Medium',
     color: '#B45309',
-    background: '#FEF3C7',
-    border: '#FCD34D',
-    icon: 'time',
+    background: '#FFFBEB',
+    border: '#FDE68A',
+    icon: 'remove-outline',
   },
   low: {
     label: 'Low',
-    color: '#0F766E',
-    background: '#CCFBF1',
-    border: '#5EEAD4',
-    icon: 'leaf',
+    color: '#71717A',
+    background: '#F4F4F5',
+    border: '#E4E4E7',
+    icon: 'chevron-down-outline',
   },
 };
 

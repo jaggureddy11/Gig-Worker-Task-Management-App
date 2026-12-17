@@ -96,15 +96,12 @@ export function TaskCard({
         </Pressable>
 
         <View style={styles.content}>
-          <View style={styles.topRow}>
-            <Text
-              style={[styles.title, task.completed && styles.titleCompleted]}
-              numberOfLines={2}
-            >
-              {task.title}
-            </Text>
-            <PriorityBadge priority={task.priority} compact />
-          </View>
+          <Text
+            style={[styles.title, task.completed && styles.titleCompleted]}
+            numberOfLines={2}
+          >
+            {task.title}
+          </Text>
 
           {task.description.length > 0 ? (
             <Text
@@ -116,15 +113,19 @@ export function TaskCard({
           ) : null}
 
           <View style={styles.metaRow}>
-            <View style={styles.duePill}>
-              <Ionicons
-                name={overdue ? 'alert-circle-outline' : 'time-outline'}
-                size={12.5}
-                color={overdue ? colors.danger : colors.textMuted}
-              />
-              <Text style={[styles.dueText, overdue && styles.dueTextOverdue]}>
-                {dueLabel}
-              </Text>
+            <View style={styles.metaLeft}>
+              <View style={styles.duePill}>
+                <Ionicons
+                  name={overdue ? 'alert-circle-outline' : 'time-outline'}
+                  size={12.5}
+                  color={overdue ? colors.danger : colors.textMuted}
+                />
+                <Text style={[styles.dueText, overdue && styles.dueTextOverdue]}>
+                  {dueLabel}
+                </Text>
+              </View>
+              <Text style={styles.metaSeparator}>·</Text>
+              <PriorityBadge priority={task.priority} compact />
             </View>
 
             <View style={styles.actionsRow}>
@@ -207,14 +208,7 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingTop: 1,
   },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-  },
   title: {
-    flex: 1,
     fontSize: 15,
     fontWeight: '600',
     color: colors.textPrimary,
@@ -238,6 +232,18 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: 2,
     gap: spacing.sm,
+  },
+  metaLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    flexShrink: 1,
+    flexWrap: 'wrap',
+  },
+  metaSeparator: {
+    fontSize: 12,
+    color: colors.outlineStrong,
+    fontWeight: '700',
   },
   duePill: {
     flexDirection: 'row',
