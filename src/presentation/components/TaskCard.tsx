@@ -65,6 +65,7 @@ export function TaskCard({
     >
       <Pressable
         onPress={() => onEdit(task)}
+        android_ripple={{ color: 'rgba(24, 24, 27, 0.05)' }}
         style={({ pressed }) => [
           styles.row,
           task.completed && styles.rowCompleted,

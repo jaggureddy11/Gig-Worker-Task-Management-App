@@ -33,7 +33,6 @@ import { BottomTabBar, DashboardTab } from './BottomTabBar';
 import { BrandLogo } from './BrandLogo';
 import { EmptyState } from './EmptyState';
 import { FilterBar } from './FilterBar';
-import { FilterModal } from './FilterModal';
 import { ProfileView } from './ProfileView';
 import { TaskCard } from './TaskCard';
 import { TaskFormModal, TaskFormSubmitPayload } from './TaskFormModal';
@@ -86,7 +85,6 @@ export function TaskDashboardScreen() {
   const [activeTab, setActiveTab] = useState<DashboardTab>('home');
   const [searchOpen, setSearchOpen] = useState(false);
   const [modalVisible, setModalVisible] = useState(false);
-  const [filterModalVisible, setFilterModalVisible] = useState(false);
   const [alertsModalVisible, setAlertsModalVisible] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
 
@@ -390,7 +388,7 @@ export function TaskDashboardScreen() {
                     <Text style={styles.greetingSub}>{getFormattedToday()}</Text>
                     {summary.total > 0 ? (
                       <Text style={styles.summaryCounts}>
-                        · {summary.pending} open · {summary.completed} done
+                        · {summary.pending} incomplete · {summary.completed} completed
                       </Text>
                     ) : null}
                     {summary.overduePending > 0 ? (
@@ -465,28 +463,9 @@ export function TaskDashboardScreen() {
 
       <BottomTabBar
         activeTab={activeTab}
-        hasActiveFilters={hasActiveFilters}
         onSelectHome={() => setActiveTab('home')}
         onOpenAdd={handleOpenCreate}
-        onOpenFilters={() => setFilterModalVisible(true)}
         onSelectProfile={() => setActiveTab('profile')}
-      />
-
-      <FilterModal
-        visible={filterModalVisible}
-        initialPriority={priorityFilter}
-        initialStatus={statusFilter}
-        onClose={() => setFilterModalVisible(false)}
-        onApply={(nextPriority, nextStatus) => {
-          setPriorityFilter(nextPriority);
-          setStatusFilter(nextStatus);
-          setActiveTab('home');
-        }}
-        onClear={() => {
-          clearFilters();
-          setSearchOpen(false);
-          setActiveTab('home');
-        }}
       />
 
       <TaskFormModal

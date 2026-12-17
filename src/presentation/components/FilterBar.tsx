@@ -33,8 +33,8 @@ interface FilterBarProps {
 
 const STATUS_OPTIONS: { value: TaskStatusFilter; label: string }[] = [
   { value: 'all', label: 'All' },
-  { value: 'pending', label: 'Open' },
-  { value: 'completed', label: 'Done' },
+  { value: 'pending', label: 'Incomplete' },
+  { value: 'completed', label: 'Completed' },
 ];
 
 const PRIORITY_OPTIONS: { value: TaskPriorityFilter; label: string }[] = [
@@ -122,13 +122,14 @@ export function FilterBar({
           const dotColor =
             option.value === 'all' ? null : priorityTheme[option.value].color;
           return (
-            <Pressable
-              key={option.value}
-              onPress={() => onPriorityChange(option.value)}
-              style={[styles.priorityTab, active && styles.priorityTabActive]}
-              accessibilityRole="button"
-              accessibilityState={{ selected: active }}
-            >
+              <Pressable
+                key={option.value}
+                onPress={() => onPriorityChange(option.value)}
+                android_ripple={{ color: 'rgba(24, 24, 27, 0.06)' }}
+                style={[styles.priorityTab, active && styles.priorityTabActive]}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+              >
               {dotColor ? (
                 <View style={[styles.dot, { backgroundColor: dotColor }]} />
               ) : null}
@@ -204,12 +205,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 11,
-    paddingVertical: 6,
+    paddingHorizontal: 12,
+    minHeight: 32,
     borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: '#EAE8E3',
+    backgroundColor: colors.surface,
   },
   priorityTabActive: {
     backgroundColor: colors.primaryContainer,
+    borderColor: '#FDBA74',
   },
   dot: {
     width: 7,

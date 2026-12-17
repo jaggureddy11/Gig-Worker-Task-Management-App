@@ -2,29 +2,25 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { cardElevation, colors, radii, spacing } from '../theme/tokens';
+import { cardElevation, colors, spacing } from '../theme/tokens';
 
 export type DashboardTab = 'home' | 'profile';
 
 interface BottomTabBarProps {
   activeTab: DashboardTab;
-  hasActiveFilters: boolean;
   onSelectHome: () => void;
   onOpenAdd: () => void;
-  onOpenFilters: () => void;
   onSelectProfile: () => void;
 }
 
 /**
- * Clean bottom app bar with 3 navigation tabs and a prominent Signal Tangerine
- * "+ New" action pill modeled after Google Tasks.
+ * Clean bottom app bar with 2 top-level destinations (Tasks, Profile)
+ * and a Material 3 extended "+ New Task" action button.
  */
 export function BottomTabBar({
   activeTab,
-  hasActiveFilters,
   onSelectHome,
   onOpenAdd,
-  onOpenFilters,
   onSelectProfile,
 }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
@@ -35,12 +31,13 @@ export function BottomTabBar({
         <View style={styles.navGroup}>
           <Pressable
             onPress={onSelectHome}
+            android_ripple={{ color: 'rgba(24, 24, 27, 0.08)', borderless: true }}
             style={styles.tabItem}
             accessibilityRole="button"
             accessibilityState={{ selected: activeTab === 'home' }}
           >
             <Ionicons
-              name={activeTab === 'home' ? 'home' : 'home-outline'}
+              name={activeTab === 'home' ? 'checkbox' : 'checkbox-outline'}
               size={20}
               color={activeTab === 'home' ? colors.primary : colors.textMuted}
             />
@@ -55,31 +52,8 @@ export function BottomTabBar({
           </Pressable>
 
           <Pressable
-            onPress={onOpenFilters}
-            style={styles.tabItem}
-            accessibilityRole="button"
-            accessibilityLabel="Open filters"
-          >
-            <View>
-              <Ionicons
-                name={hasActiveFilters ? 'funnel' : 'funnel-outline'}
-                size={19}
-                color={hasActiveFilters ? colors.accent : colors.textMuted}
-              />
-              {hasActiveFilters ? <View style={styles.filterBadgeDot} /> : null}
-            </View>
-            <Text
-              style={[
-                styles.tabLabel,
-                hasActiveFilters && styles.tabLabelAccent,
-              ]}
-            >
-              Filters
-            </Text>
-          </Pressable>
-
-          <Pressable
             onPress={onSelectProfile}
+            android_ripple={{ color: 'rgba(24, 24, 27, 0.08)', borderless: true }}
             style={styles.tabItem}
             accessibilityRole="button"
             accessibilityState={{ selected: activeTab === 'profile' }}
@@ -102,9 +76,10 @@ export function BottomTabBar({
 
         <Pressable
           onPress={onOpenAdd}
+          android_ripple={{ color: 'rgba(255, 255, 255, 0.16)' }}
           style={({ pressed }) => [
             styles.newTaskPill,
-            cardElevation(1),
+            cardElevation(2),
             pressed && styles.newTaskPillPressed,
           ]}
           accessibilityRole="button"
@@ -136,20 +111,21 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   navGroup: {
-    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.xl,
   },
   tabItem: {
-    flex: 1,
+    minWidth: 64,
+    minHeight: 44,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 3,
+    paddingHorizontal: spacing.sm,
     paddingVertical: 4,
   },
   tabLabel: {
-    fontSize: 11,
+    fontSize: 11.5,
     fontWeight: '600',
     color: colors.textMuted,
   },
@@ -157,27 +133,14 @@ const styles = StyleSheet.create({
     color: colors.primary,
     fontWeight: '700',
   },
-  tabLabelAccent: {
-    color: colors.accent,
-    fontWeight: '700',
-  },
-  filterBadgeDot: {
-    position: 'absolute',
-    top: -2,
-    right: -4,
-    width: 7,
-    height: 7,
-    borderRadius: radii.pill,
-    backgroundColor: colors.accent,
-  },
   newTaskPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     backgroundColor: colors.primaryDark,
-    paddingHorizontal: 16,
-    height: 42,
-    borderRadius: 14,
+    paddingHorizontal: 18,
+    height: 44,
+    borderRadius: 16,
   },
   newTaskPillPressed: {
     opacity: 0.9,

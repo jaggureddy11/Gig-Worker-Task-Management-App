@@ -78,10 +78,14 @@ export function ProfileView({
       </View>
 
       <View style={[styles.menuCard, cardElevation(1)]}>
-        <Pressable onPress={onViewAllTasks} style={styles.menuRow}>
+        <Pressable
+          onPress={onViewAllTasks}
+          android_ripple={{ color: 'rgba(24, 24, 27, 0.06)' }}
+          style={styles.menuRow}
+        >
           <View style={styles.menuLeft}>
             <Ionicons name="clipboard-outline" size={20} color={colors.textPrimary} />
-            <Text style={styles.menuLabel}>My Tasks</Text>
+            <Text style={styles.menuLabel}>All Tasks</Text>
           </View>
           <View style={styles.menuRight}>
             <Text style={styles.countText}>{summary.total}</Text>
@@ -91,10 +95,14 @@ export function ProfileView({
 
         <View style={styles.divider} />
 
-        <Pressable onPress={onViewPending} style={styles.menuRow}>
+        <Pressable
+          onPress={onViewPending}
+          android_ripple={{ color: 'rgba(24, 24, 27, 0.06)' }}
+          style={styles.menuRow}
+        >
           <View style={styles.menuLeft}>
             <Ionicons name="time-outline" size={20} color={colors.accent} />
-            <Text style={styles.menuLabel}>Pending Tasks</Text>
+            <Text style={styles.menuLabel}>Incomplete Tasks</Text>
           </View>
           <View style={styles.menuRight}>
             <Text style={styles.countText}>{summary.pending}</Text>
@@ -104,7 +112,11 @@ export function ProfileView({
 
         <View style={styles.divider} />
 
-        <Pressable onPress={onViewCompleted} style={styles.menuRow}>
+        <Pressable
+          onPress={onViewCompleted}
+          android_ripple={{ color: 'rgba(24, 24, 27, 0.06)' }}
+          style={styles.menuRow}
+        >
           <View style={styles.menuLeft}>
             <Ionicons name="checkmark-circle-outline" size={20} color={colors.success} />
             <Text style={styles.menuLabel}>Completed Tasks</Text>
@@ -117,7 +129,11 @@ export function ProfileView({
 
         <View style={styles.divider} />
 
-        <Pressable onPress={handleRequestNotifications} style={styles.menuRow}>
+        <Pressable
+          onPress={handleRequestNotifications}
+          android_ripple={{ color: 'rgba(24, 24, 27, 0.06)' }}
+          style={styles.menuRow}
+        >
           <View style={styles.menuLeft}>
             <Ionicons name="notifications-outline" size={20} color={colors.textPrimary} />
             <Text style={styles.menuLabel}>Task Reminders</Text>
@@ -132,7 +148,11 @@ export function ProfileView({
 
         <View style={styles.divider} />
 
-        <Pressable onPress={onSignOut} style={styles.menuRow}>
+        <Pressable
+          onPress={onSignOut}
+          android_ripple={{ color: 'rgba(190, 18, 60, 0.08)' }}
+          style={styles.menuRow}
+        >
           <View style={styles.menuLeft}>
             <Ionicons name="log-out-outline" size={20} color={colors.danger} />
             <Text style={[styles.menuLabel, styles.logoutLabel]}>Log Out</Text>
