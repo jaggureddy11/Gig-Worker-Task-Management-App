@@ -27,8 +27,8 @@ export function EmptyState({
       </Text>
       <Text style={styles.subtitle}>
         {hasFilters
-          ? 'Try clearing your status, priority, or search filters.'
-          : 'Tap + New Task below to schedule your next delivery or errand.'}
+          ? 'Try clearing or adjusting your active filters.'
+          : 'Tap + New Task to add something to your list.'}
       </Text>
 
       {hasFilters ? (
@@ -49,12 +49,8 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: spacing.xxxl,
+    paddingVertical: 56,
     paddingHorizontal: spacing.xl,
-    backgroundColor: colors.surface,
-    borderRadius: radii.xl,
-    borderWidth: 1,
-    borderColor: colors.outline,
     gap: spacing.sm,
   },
   iconCircle: {

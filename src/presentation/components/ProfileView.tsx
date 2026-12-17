@@ -67,7 +67,6 @@ export function ProfileView({
       <View style={styles.identityBlock}>
         <View style={styles.avatarCircle}>
           <Text style={styles.avatarText}>{initials}</Text>
-          <View style={styles.avatarDot} />
         </View>
         <Text style={styles.name}>{fullName}</Text>
         <Text style={styles.email}>{user.email}</Text>
@@ -141,14 +140,6 @@ export function ProfileView({
           <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
         </Pressable>
       </View>
-
-      <View style={styles.encouragementCard}>
-        <Ionicons name="flame" size={20} color={colors.accent} />
-        <Text style={styles.encouragementTitle}>Stay productive!</Text>
-        <Text style={styles.encouragementSubtitle}>
-          You have {summary.completed} completed {summary.completed === 1 ? 'task' : 'tasks'} today.
-        </Text>
-      </View>
     </ScrollView>
   );
 }
@@ -180,17 +171,6 @@ const styles = StyleSheet.create({
     fontFamily: 'Syne_700Bold',
     fontSize: 24,
     color: colors.onPrimary,
-  },
-  avatarDot: {
-    position: 'absolute',
-    right: 4,
-    bottom: 4,
-    width: 16,
-    height: 16,
-    borderRadius: radii.pill,
-    backgroundColor: colors.accent,
-    borderWidth: 2.5,
-    borderColor: colors.background,
   },
   name: {
     fontSize: 21,
@@ -254,23 +234,5 @@ const styles = StyleSheet.create({
     height: 1,
     backgroundColor: colors.outline,
     marginHorizontal: spacing.lg,
-  },
-  encouragementCard: {
-    backgroundColor: colors.primaryContainer,
-    borderRadius: radii.xl,
-    padding: spacing.xl,
-    alignItems: 'center',
-    gap: 4,
-  },
-  encouragementTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: colors.textPrimary,
-    marginTop: 2,
-  },
-  encouragementSubtitle: {
-    fontSize: 13,
-    color: colors.textSecondary,
-    textAlign: 'center',
   },
 });

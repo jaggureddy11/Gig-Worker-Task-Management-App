@@ -17,10 +17,12 @@ export function PriorityBadge({ priority, compact = false }: PriorityBadgeProps)
       style={[
         styles.badge,
         compact && styles.badgeCompact,
-        { backgroundColor: theme.background, borderColor: theme.border },
+        { backgroundColor: theme.background },
       ]}
     >
-      <Ionicons name={theme.icon} size={compact ? 11 : 12} color={theme.color} />
+      {!compact ? (
+        <Ionicons name={theme.icon} size={12} color={theme.color} />
+      ) : null}
       <Text style={[styles.label, compact && styles.labelCompact, { color: theme.color }]}>
         {theme.label}
       </Text>
@@ -36,16 +38,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: 4,
     borderRadius: radii.pill,
-    borderWidth: 1,
   },
   badgeCompact: {
-    paddingHorizontal: 7,
-    paddingVertical: 2,
+    paddingHorizontal: 8,
+    paddingVertical: 2.5,
   },
   label: {
     fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 0.2,
+    fontWeight: '600',
+    letterSpacing: 0.1,
   },
   labelCompact: {
     fontSize: 11,

@@ -34,7 +34,6 @@ import { EmptyState } from './EmptyState';
 import { FilterBar } from './FilterBar';
 import { FilterModal } from './FilterModal';
 import { ProfileView } from './ProfileView';
-import { ShiftSummaryCard } from './ShiftSummaryCard';
 import { TaskCard } from './TaskCard';
 import { TaskFormModal, TaskFormSubmitPayload } from './TaskFormModal';
 
@@ -47,6 +46,14 @@ function getTimeGreeting(): string {
     return 'Good afternoon';
   }
   return 'Good evening';
+}
+
+function getFormattedToday(): string {
+  return new Intl.DateTimeFormat('en-US', {
+    weekday: 'long',
+    month: 'short',
+    day: 'numeric',
+  }).format(new Date());
 }
 
 export function TaskDashboardScreen() {
@@ -279,7 +286,7 @@ export function TaskDashboardScreen() {
             <Pressable
               onPress={() => setAlertsModalVisible(true)}
               style={styles.headerIconBtn}
-              accessibilityLabel="Shift alerts"
+              accessibilityLabel="Task alerts"
             >
               <Ionicons name="notifications-outline" size={21} color={colors.textPrimary} />
               {urgentTasks.length > 0 ? <View style={styles.alertDot} /> : null}
@@ -350,17 +357,26 @@ export function TaskDashboardScreen() {
                   <Text style={styles.greetingTitle}>
                     {getTimeGreeting()}, {firstName}
                   </Text>
-                  <Text style={styles.greetingSub}>
-                    Every shift. Every drop. On time.
-                  </Text>
+                  <View style={styles.summaryMetaRow}>
+                    <Text style={styles.greetingSub}>{getFormattedToday()}</Text>
+                    {summary.total > 0 ? (
+                      <Text style={styles.summaryCounts}>
+                        · {summary.pending} open · {summary.completed} done
+                      </Text>
+                    ) : null}
+                    {summary.overduePending > 0 ? (
+                      <Pressable
+                        onPress={() => setAlertsModalVisible(true)}
+                        style={styles.overdueChip}
+                        accessibilityRole="button"
+                      >
+                        <Text style={styles.overdueChipText}>
+                          {summary.overduePending} overdue
+                        </Text>
+                      </Pressable>
+                    ) : null}
+                  </View>
                 </View>
-
-                <ShiftSummaryCard
-                  summary={summary}
-                  activeStatus={statusFilter}
-                  onSelectStatus={setStatusFilter}
-                  onOpenAlerts={() => setAlertsModalVisible(true)}
-                />
 
                 <FilterBar
                   statusFilter={statusFilter}
@@ -549,7 +565,7 @@ const styles = StyleSheet.create({
     paddingTop: spacing.xs,
   },
   greetingBlock: {
-    gap: 2,
+    gap: 4,
   },
   greetingTitle: {
     fontSize: 25,
@@ -557,9 +573,32 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     letterSpacing: -0.6,
   },
+  summaryMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
   greetingSub: {
     fontSize: 13.5,
     color: colors.textMuted,
+    fontWeight: '500',
+  },
+  summaryCounts: {
+    fontSize: 13.5,
+    color: colors.textSecondary,
+    fontWeight: '500',
+  },
+  overdueChip: {
+    backgroundColor: colors.dangerContainer,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: radii.pill,
+  },
+  overdueChipText: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    color: colors.danger,
   },
   bucketHeader: {
     flexDirection: 'row',

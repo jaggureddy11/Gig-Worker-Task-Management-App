@@ -38,7 +38,7 @@ const STATUS_OPTIONS: { value: TaskStatusFilter; label: string }[] = [
 ];
 
 const PRIORITY_OPTIONS: { value: TaskPriorityFilter; label: string }[] = [
-  { value: 'all', label: 'All Priorities' },
+  { value: 'all', label: 'All' },
   { value: 'high', label: 'High' },
   { value: 'medium', label: 'Medium' },
   { value: 'low', label: 'Low' },
@@ -65,7 +65,7 @@ export function FilterBar({
           <TextInput
             value={searchQuery}
             onChangeText={onSearchChange}
-            placeholder="Search tasks by title or notes..."
+            placeholder="Search tasks..."
             placeholderTextColor={colors.textMuted}
             underlineColorAndroid="transparent"
             style={[styles.searchInput, webInputReset]}

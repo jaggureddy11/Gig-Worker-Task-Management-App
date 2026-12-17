@@ -174,16 +174,9 @@ function TaskFormSheet({
           <View style={styles.handle} />
 
           <View style={styles.sheetHeader}>
-            <View>
-              <Text style={styles.sheetTitle}>
-                {editingTask ? 'Edit Task' : 'New Gig Task'}
-              </Text>
-              <Text style={styles.sheetSubtitle}>
-                {editingTask
-                  ? 'Update details, deadline, or priority'
-                  : 'Schedule a delivery, errand, or shift check'}
-              </Text>
-            </View>
+            <Text style={styles.sheetTitle}>
+              {editingTask ? 'Edit Task' : 'New Task'}
+            </Text>
             <Pressable
               onPress={onClose}
               hitSlop={10}
@@ -211,7 +204,7 @@ function TaskFormSheet({
               <TextInput
                 value={title}
                 onChangeText={setTitle}
-                placeholder="e.g., Pickup pharmacy parcel at Koramangala"
+                placeholder="What needs to be done?"
                 placeholderTextColor={colors.textMuted}
                 underlineColorAndroid="transparent"
                 style={[styles.input, webInputReset]}
@@ -221,11 +214,11 @@ function TaskFormSheet({
             </View>
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Notes / Instructions</Text>
+              <Text style={styles.label}>Notes</Text>
               <TextInput
                 value={description}
                 onChangeText={setDescription}
-                placeholder="Gate code, OTP contact, or equipment notes..."
+                placeholder="Add notes (optional)"
                 placeholderTextColor={colors.textMuted}
                 underlineColorAndroid="transparent"
                 style={[styles.input, styles.textArea, webInputReset]}
@@ -463,18 +456,13 @@ const styles = StyleSheet.create({
   sheetHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     marginBottom: spacing.md,
   },
   sheetTitle: {
     fontSize: 20,
     fontWeight: '800',
     color: colors.textPrimary,
-  },
-  sheetSubtitle: {
-    fontSize: 13,
-    color: colors.textSecondary,
-    marginTop: 2,
   },
   closeBtn: {
     width: 34,

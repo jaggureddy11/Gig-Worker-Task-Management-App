@@ -45,7 +45,7 @@ export function AlertsModal({
           <View style={styles.handle} />
 
           <View style={styles.header}>
-            <Text style={styles.title}>Shift Alerts</Text>
+            <Text style={styles.title}>Alerts</Text>
             <Pressable onPress={onClose} hitSlop={10} accessibilityLabel="Close alerts">
               <Ionicons name="close" size={22} color={colors.textPrimary} />
             </Pressable>
@@ -56,7 +56,7 @@ export function AlertsModal({
               <Ionicons name="checkmark-circle-outline" size={30} color={colors.success} />
               <Text style={styles.emptyTitle}>All clear</Text>
               <Text style={styles.emptySubtitle}>
-                No overdue or high-priority tasks need attention right now.
+                Nothing overdue or high priority right now.
               </Text>
             </View>
           ) : (

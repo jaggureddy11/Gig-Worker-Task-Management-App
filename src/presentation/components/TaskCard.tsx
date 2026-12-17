@@ -128,10 +128,7 @@ export function TaskCard({
 
             <View style={styles.actionsRow}>
               {task.syncStatus === 'pending' ? (
-                <View style={styles.syncBadge}>
-                  <Ionicons name="cloud-upload-outline" size={11} color={colors.warning} />
-                  <Text style={styles.syncText}>Local</Text>
-                </View>
+                <Text style={styles.syncText}>Pending sync</Text>
               ) : null}
 
               <Pressable
@@ -261,22 +258,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
   },
-  syncBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    backgroundColor: colors.warningContainer,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: radii.pill,
-  },
   syncText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: colors.warning,
+    fontSize: 11,
+    fontWeight: '600',
+    color: colors.textMuted,
   },
   deleteBtn: {
     padding: 4,
-    opacity: 0.65,
+    opacity: 0.45,
   },
 });
