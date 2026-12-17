@@ -1,0 +1,133 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structures:
+//
+// Collection: users/{userId}/tasks
+// Document ID: {taskId} (client-generated task ID, 1..128 chars)
+// Fields (exact 8 keys required on every document):
+//   - userId: string (required, immutable, must equal path {userId} and request.auth.uid)
+//   - title: string (required, trimmed non-empty length 2..100, raw length 2..100)
+//   - description: string (required, length 0..500)
+//   - dueDate: int | float (required, > 0; epoch milliseconds)
+//   - priority: string (required, one of: 'low', 'medium', 'high')
+//   - completed: bool (required)
+//   - createdAt: int | float (required, immutable on update, > 0; epoch milliseconds)
+//   - updatedAt: int | float (required, > 0; epoch milliseconds)
+//
+// Notes:
+//   - Offline-first clients sync via setDoc(..., payload) on create and
+//     setDoc(..., payload, { merge: true }) on update/outbox replay, sending
+//     all 8 fields on every write.
+//   - Parent document users/{userId} is not written by the client and remains denied.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the path {userId}
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Validate required fields exist
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only the allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate that immutable fields have not changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate string length within [minLen, maxLen]
+    function isValidString(value, minLen, maxLen) {
+      return value is string &&
+        value.size() >= minLen &&
+        value.size() <= maxLen;
+    }
+
+    // Validate string length with trimmed non-whitespace minimum
+    function isValidTrimmedString(value, minLen, maxLen) {
+      return isValidString(value, minLen, maxLen) &&
+        value.trim().size() >= minLen;
+    }
+
+    // Validate that a value is a positive int or float (rejects <= 0 and NaN)
+    function isPositiveNumber(value) {
+      return (value is int || value is float) && value > 0;
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidTask(data, userId) {
+      let allowedFields = [
+        'userId',
+        'title',
+        'description',
+        'dueDate',
+        'priority',
+        'completed',
+        'createdAt',
+        'updatedAt'
+      ];
+      return hasRequiredFields(allowedFields) &&
+        hasOnlyAllowedFields(allowedFields) &&
+        isValidString(data.userId, 1, 128) &&
+        data.userId == userId &&
+        data.userId == request.auth.uid &&
+        isValidTrimmedString(data.title, 2, 100) &&
+        isValidString(data.description, 0, 500) &&
+        isPositiveNumber(data.dueDate) &&
+        data.priority is string &&
+        data.priority in ['low', 'medium', 'high'] &&
+        data.completed is bool &&
+        isPositiveNumber(data.createdAt) &&
+        isPositiveNumber(data.updatedAt);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /users/{userId}/tasks/{taskId} {
+      allow read: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidString(taskId, 1, 128) &&
+        isValidTask(request.resource.data, userId);
+
+      allow update: if isOwner(userId) &&
+        isValidString(taskId, 1, 128) &&
+        isValidTask(request.resource.data, userId) &&
+        areImmutableFieldsUnchanged(['userId', 'createdAt']);
+
+      allow delete: if isOwner(userId);
+    }
+
+    // Explicit default deny for all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,226 @@
+import { Ionicons } from '@expo/vector-icons';
+import React from 'react';
+import {
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { Task } from '../../domain/entities/Task';
+import { isTaskOverdue } from '../../domain/usecases/taskRules';
+import { colors, radii, spacing } from '../theme/tokens';
+import { formatDueDate } from '../utils/dateFormat';
+
+interface AlertsModalProps {
+  visible: boolean;
+  urgentTasks: Task[];
+  onClose: () => void;
+  onSelectTask: (task: Task) => void;
+  onFilterHighPriority: () => void;
+}
+
+/**
+ * Clean shift reminders sheet surfacing overdue and high-priority upcoming tasks.
+ */
+export function AlertsModal({
+  visible,
+  urgentTasks,
+  onClose,
+  onSelectTask,
+  onFilterHighPriority,
+}: AlertsModalProps) {
+  return (
+    <Modal
+      visible={visible}
+      animationType="slide"
+      transparent
+      onRequestClose={onClose}
+    >
+      <View style={styles.backdrop}>
+        <Pressable style={styles.scrim} onPress={onClose} />
+        <View style={styles.sheet}>
+          <View style={styles.handle} />
+
+          <View style={styles.header}>
+            <Text style={styles.title}>Shift Alerts</Text>
+            <Pressable onPress={onClose} hitSlop={10} accessibilityLabel="Close alerts">
+              <Ionicons name="close" size={22} color={colors.textPrimary} />
+            </Pressable>
+          </View>
+
+          {urgentTasks.length === 0 ? (
+            <View style={styles.emptyBox}>
+              <Ionicons name="checkmark-circle-outline" size={30} color={colors.success} />
+              <Text style={styles.emptyTitle}>All clear</Text>
+              <Text style={styles.emptySubtitle}>
+                No overdue or high-priority tasks need attention right now.
+              </Text>
+            </View>
+          ) : (
+            <>
+              <ScrollView
+                style={styles.listScroll}
+                contentContainerStyle={styles.listContent}
+                showsVerticalScrollIndicator={false}
+              >
+                {urgentTasks.map((task) => {
+                  const overdue = isTaskOverdue(task);
+                  return (
+                    <Pressable
+                      key={task.id}
+                      onPress={() => {
+                        onClose();
+                        onSelectTask(task);
+                      }}
+                      style={styles.alertRow}
+                    >
+                      <View
+                        style={[
+                          styles.statusDot,
+                          { backgroundColor: overdue ? colors.danger : colors.accent },
+                        ]}
+                      />
+                      <View style={styles.alertInfo}>
+                        <Text style={styles.alertTitle} numberOfLines={1}>
+                          {task.title}
+                        </Text>
+                        <Text style={[styles.alertMeta, overdue && styles.alertMetaOverdue]}>
+                          {overdue
+                            ? `Overdue · ${formatDueDate(task.dueDate)}`
+                            : `High priority · ${formatDueDate(task.dueDate)}`}
+                        </Text>
+                      </View>
+                      <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+
+              <Pressable
+                onPress={() => {
+                  onClose();
+                  onFilterHighPriority();
+                }}
+                style={styles.filterCta}
+              >
+                <Text style={styles.filterCtaText}>View High Priority Tasks</Text>
+              </Pressable>
+            </>
+          )}
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  backdrop: {
+    flex: 1,
+    justifyContent: 'flex-end',
+  },
+  scrim: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: 'rgba(17, 17, 19, 0.4)',
+  },
+  sheet: {
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: 26,
+    borderTopRightRadius: 26,
+    maxWidth: 560,
+    width: '100%',
+    maxHeight: '75%',
+    alignSelf: 'center',
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.sm,
+    paddingBottom: Platform.OS === 'ios' ? spacing.xxxl : spacing.xl,
+    gap: spacing.lg,
+  },
+  handle: {
+    alignSelf: 'center',
+    width: 40,
+    height: 4,
+    borderRadius: radii.pill,
+    backgroundColor: colors.outlineStrong,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  title: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: colors.textPrimary,
+  },
+  emptyBox: {
+    alignItems: 'center',
+    paddingVertical: spacing.xxl,
+    gap: spacing.xs,
+  },
+  emptyTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    marginTop: 4,
+  },
+  emptySubtitle: {
+    fontSize: 13.5,
+    color: colors.textSecondary,
+    textAlign: 'center',
+    maxWidth: 260,
+    lineHeight: 19,
+  },
+  listScroll: {
+    maxHeight: 280,
+  },
+  listContent: {
+    gap: spacing.sm,
+  },
+  alertRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.md,
+    borderRadius: radii.md,
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.outline,
+  },
+  statusDot: {
+    width: 9,
+    height: 9,
+    borderRadius: radii.pill,
+  },
+  alertInfo: {
+    flex: 1,
+    gap: 2,
+  },
+  alertTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.textPrimary,
+  },
+  alertMeta: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.textSecondary,
+  },
+  alertMetaOverdue: {
+    color: colors.danger,
+  },
+  filterCta: {
+    height: 48,
+    borderRadius: radii.md,
+    backgroundColor: colors.primaryDark,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  filterCtaText: {
+    color: colors.onPrimary,
+    fontSize: 14.5,
+    fontWeight: '700',
+  },
+});
