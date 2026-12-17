@@ -5,6 +5,7 @@ import DateTimePicker, {
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -43,9 +44,39 @@ interface TaskFormModalProps {
   onSubmit: (input: TaskFormSubmitPayload) => Promise<boolean>;
 }
 
-function toDatetimeLocalValue(date: Date): string {
+function toDateInputValue(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+function toTimeInputValue(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function applyDateInputValue(current: Date, value: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) {
+    return null;
+  }
+  const year = Number(match[1]);
+  const month = Number(match[2]) - 1;
+  const day = Number(match[3]);
+  const next = new Date(current);
+  next.setFullYear(year, month, day);
+  return Number.isNaN(next.getTime()) ? null : next;
+}
+
+function applyTimeInputValue(current: Date, value: string): Date | null {
+  const match = /^(\d{2}):(\d{2})$/.exec(value);
+  if (!match) {
+    return null;
+  }
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  const next = new Date(current);
+  next.setHours(hours, minutes, 0, 0);
+  return Number.isNaN(next.getTime()) ? null : next;
 }
 
 const PRIORITIES: TaskPriority[] = ['low', 'medium', 'high'];
@@ -127,6 +158,20 @@ function TaskFormSheet({
   );
   const [formError, setFormError] = useState<string | null>(null);
   const [pickerMode, setPickerMode] = useState<'date' | 'time' | null>(null);
+
+  const eveningPreset = getTodayEvening();
+  const isEveningToday = eveningPreset.getDate() === new Date().getDate();
+
+  const applyPreset = (date: Date) => {
+    Keyboard.dismiss();
+    setPickerMode(null);
+    setDueDate(date);
+  };
+
+  const togglePicker = (mode: 'date' | 'time') => {
+    Keyboard.dismiss();
+    setPickerMode((prev) => (prev === mode ? null : mode));
+  };
 
   const handlePickerChange = (event: DateTimePickerEvent, selected?: Date) => {
     if (Platform.OS === 'android') {
@@ -274,19 +319,21 @@ function TaskFormSheet({
 
             <View style={styles.presetsRow}>
               <Pressable
-                onPress={() => setDueDate(getDefaultDueDate())}
+                onPress={() => applyPreset(getDefaultDueDate())}
                 style={styles.presetChip}
               >
                 <Text style={styles.presetText}>In 2 hrs</Text>
               </Pressable>
               <Pressable
-                onPress={() => setDueDate(getTodayEvening())}
+                onPress={() => applyPreset(eveningPreset)}
                 style={styles.presetChip}
               >
-                <Text style={styles.presetText}>Today 6 PM</Text>
+                <Text style={styles.presetText}>
+                  {isEveningToday ? 'Tonight 6 PM' : 'Tomorrow 6 PM'}
+                </Text>
               </Pressable>
               <Pressable
-                onPress={() => setDueDate(getTomorrowMorning())}
+                onPress={() => applyPreset(getTomorrowMorning())}
                 style={styles.presetChip}
               >
                 <Text style={styles.presetText}>Tomorrow 9 AM</Text>
@@ -296,9 +343,7 @@ function TaskFormSheet({
             {Platform.OS !== 'web' ? (
               <View style={styles.pickerRow}>
                 <Pressable
-                  onPress={() =>
-                    setPickerMode(pickerMode === 'date' ? null : 'date')
-                  }
+                  onPress={() => togglePicker('date')}
                   style={[
                     styles.pickerChip,
                     pickerMode === 'date' && styles.pickerChipActive,
@@ -312,9 +357,7 @@ function TaskFormSheet({
                   <Text style={styles.pickerChipText}>Pick date</Text>
                 </Pressable>
                 <Pressable
-                  onPress={() =>
-                    setPickerMode(pickerMode === 'time' ? null : 'time')
-                  }
+                  onPress={() => togglePicker('time')}
                   style={[
                     styles.pickerChip,
                     pickerMode === 'time' && styles.pickerChipActive,
@@ -329,39 +372,89 @@ function TaskFormSheet({
                 </Pressable>
               </View>
             ) : (
-              <View style={styles.webPickerWrapper}>
-                {React.createElement('input', {
-                  type: 'datetime-local',
-                  value: toDatetimeLocalValue(dueDate),
-                  onChange: (event: { target: { value: string } }) => {
-                    const next = new Date(event.target.value);
-                    if (!Number.isNaN(next.getTime())) {
-                      setDueDate(next);
-                    }
-                  },
-                  style: {
-                    width: '100%',
-                    padding: '10px 12px',
-                    borderRadius: 12,
-                    border: `1px solid ${colors.outline}`,
-                    backgroundColor: colors.background,
-                    color: colors.textPrimary,
-                    fontSize: 13.5,
-                    fontFamily: 'inherit',
-                    boxSizing: 'border-box',
-                    outline: 'none',
-                  },
-                })}
+              <View style={styles.webPickerRow}>
+                <View style={styles.webFieldWrap}>
+                  {React.createElement('input', {
+                    type: 'date',
+                    'aria-label': 'Due date',
+                    value: toDateInputValue(dueDate),
+                    onChange: (event: { target: { value: string } }) => {
+                      const next = applyDateInputValue(dueDate, event.target.value);
+                      if (next) {
+                        setDueDate(next);
+                      }
+                    },
+                    style: {
+                      width: '100%',
+                      height: 40,
+                      padding: '0 10px',
+                      borderRadius: 12,
+                      border: `1px solid ${colors.outline}`,
+                      backgroundColor: colors.background,
+                      color: colors.textPrimary,
+                      fontSize: 13.5,
+                      fontWeight: 600,
+                      fontFamily: 'inherit',
+                      boxSizing: 'border-box',
+                      outline: 'none',
+                    },
+                  })}
+                </View>
+                <View style={styles.webFieldWrap}>
+                  {React.createElement('input', {
+                    type: 'time',
+                    'aria-label': 'Due time',
+                    value: toTimeInputValue(dueDate),
+                    onChange: (event: { target: { value: string } }) => {
+                      const next = applyTimeInputValue(dueDate, event.target.value);
+                      if (next) {
+                        setDueDate(next);
+                      }
+                    },
+                    style: {
+                      width: '100%',
+                      height: 40,
+                      padding: '0 10px',
+                      borderRadius: 12,
+                      border: `1px solid ${colors.outline}`,
+                      backgroundColor: colors.background,
+                      color: colors.textPrimary,
+                      fontSize: 13.5,
+                      fontWeight: 600,
+                      fontFamily: 'inherit',
+                      boxSizing: 'border-box',
+                      outline: 'none',
+                    },
+                  })}
+                </View>
               </View>
             )}
 
             {pickerMode !== null && Platform.OS !== 'web' ? (
-              <DateTimePicker
-                value={dueDate}
-                mode={pickerMode}
-                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                onChange={handlePickerChange}
-              />
+              <View style={styles.nativePickerWrap}>
+                {Platform.OS === 'ios' ? (
+                  <View style={styles.iosPickerBar}>
+                    <Text style={styles.iosPickerLabel}>
+                      {pickerMode === 'date' ? 'Select date' : 'Select time'}
+                    </Text>
+                    <Pressable
+                      onPress={() => setPickerMode(null)}
+                      hitSlop={8}
+                    >
+                      <Text style={styles.iosPickerDone}>Done</Text>
+                    </Pressable>
+                  </View>
+                ) : null}
+                <DateTimePicker
+                  key={pickerMode}
+                  value={dueDate}
+                  mode={pickerMode}
+                  display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                  themeVariant={Platform.OS === 'ios' ? 'light' : undefined}
+                  textColor={Platform.OS === 'ios' ? colors.textPrimary : undefined}
+                  onChange={handlePickerChange}
+                />
+              </View>
             ) : null}
           </View>
 
@@ -575,8 +668,35 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: colors.textPrimary,
   },
-  webPickerWrapper: {
-    width: '100%',
+  webPickerRow: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  webFieldWrap: {
+    flex: 1,
+  },
+  nativePickerWrap: {
+    backgroundColor: colors.background,
+    borderRadius: 14,
+    paddingTop: Platform.OS === 'ios' ? 8 : 0,
+    overflow: 'hidden',
+  },
+  iosPickerBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.md,
+    paddingBottom: 4,
+  },
+  iosPickerLabel: {
+    fontSize: 12.5,
+    fontWeight: '600',
+    color: colors.textMuted,
+  },
+  iosPickerDone: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: colors.accent,
   },
   completedRow: {
     flexDirection: 'row',
