@@ -7,8 +7,8 @@ import {
 } from '@expo-google-fonts/syne';
 import { type ErrorBoundaryProps, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   initialWindowMetrics,
   SafeAreaProvider,
@@ -39,6 +39,17 @@ export default function RootLayout() {
     Syne_700Bold,
     Syne_800ExtraBold,
   });
+  const [fontTimeoutReached, setFontTimeoutReached] = useState(false);
+
+  useEffect(() => {
+    if (fontsLoaded || fontError) {
+      return;
+    }
+    const timer = setTimeout(() => {
+      setFontTimeoutReached(true);
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, [fontsLoaded, fontError]);
 
   useEffect(() => {
     void loadOnboardingStatus();
@@ -47,10 +58,15 @@ export default function RootLayout() {
   }, [initAuthListener, loadOnboardingStatus]);
 
   const appReady =
-    (fontsLoaded || Boolean(fontError)) && !isInitializing && onboardingLoaded;
+    (fontsLoaded || Boolean(fontError) || fontTimeoutReached) &&
+    !isInitializing &&
+    onboardingLoaded;
 
   return (
-    <SafeAreaProvider initialMetrics={initialWindowMetrics} style={errorStyles.root}>
+    <SafeAreaProvider
+      initialMetrics={Platform.OS === 'web' ? undefined : initialWindowMetrics}
+      style={errorStyles.root}
+    >
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="index" />

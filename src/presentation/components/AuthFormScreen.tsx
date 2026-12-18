@@ -134,7 +134,13 @@ export function AuthFormScreen({ mode }: AuthFormScreenProps) {
     <SafeAreaView style={styles.safeArea}>
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior={
+          Platform.OS === 'ios'
+            ? 'padding'
+            : Platform.OS === 'android'
+              ? 'height'
+              : undefined
+        }
       >
         <ScrollView
           contentContainerStyle={[

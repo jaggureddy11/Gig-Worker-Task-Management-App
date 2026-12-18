@@ -21,8 +21,8 @@ interface AddTaskTourTooltipProps {
 const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
 /**
- * Cute floating speech-bubble tour cue anchored right above the centered "+"
- * button on the user's first visit to the dashboard.
+ * Light, dreamy thought-cloud cue anchored above the centered "+" button
+ * on the user's first visit to the dashboard.
  */
 export function AddTaskTourTooltip({
   visible,
@@ -57,7 +57,7 @@ export function AddTaskTourTooltip({
         toValue: 1,
         duration: 340,
         delay: 240,
-        easing: Easing.out(Easing.back(1.5)),
+        easing: Easing.out(Easing.back(1.4)),
         useNativeDriver: USE_NATIVE_DRIVER,
       }),
       Animated.timing(floatY, {
@@ -77,13 +77,13 @@ export function AddTaskTourTooltip({
         Animated.sequence([
           Animated.timing(floatY, {
             toValue: -5,
-            duration: 950,
+            duration: 1100,
             easing: Easing.inOut(Easing.sin),
             useNativeDriver: USE_NATIVE_DRIVER,
           }),
           Animated.timing(floatY, {
             toValue: 0,
-            duration: 950,
+            duration: 1100,
             easing: Easing.inOut(Easing.sin),
             useNativeDriver: USE_NATIVE_DRIVER,
           }),
@@ -113,15 +113,15 @@ export function AddTaskTourTooltip({
           },
         ]}
       >
-        <View style={[styles.bubble, cardElevation(2)]}>
+        <View style={[styles.cloudBubble, cardElevation(2)]}>
           <Pressable
             onPress={onPressCta}
             style={styles.ctaPress}
             accessibilityRole="button"
-            accessibilityLabel="Tap to add your first task"
+            accessibilityLabel={message}
           >
-            <View style={styles.sparkDot}>
-              <Ionicons name="sparkles" size={12} color={colors.accent} />
+            <View style={styles.ideaBadge}>
+              <Ionicons name="bulb-outline" size={14} color={colors.accent} />
             </View>
             <Text style={styles.message}>{message}</Text>
           </Pressable>
@@ -133,11 +133,15 @@ export function AddTaskTourTooltip({
             accessibilityRole="button"
             accessibilityLabel="Dismiss tour tip"
           >
-            <Ionicons name="close" size={14} color="rgba(255,255,255,0.72)" />
+            <Ionicons name="close" size={13} color={colors.textMuted} />
           </Pressable>
         </View>
 
-        <View style={styles.pointerTail} />
+        <View style={styles.thoughtTrail} pointerEvents="none">
+          <View style={[styles.thoughtDotLg, cardElevation(1)]} />
+          <View style={[styles.thoughtDotMd, cardElevation(1)]} />
+          <View style={styles.thoughtDotSm} />
+        </View>
       </Animated.View>
     </View>
   );
@@ -148,19 +152,21 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    bottom: 10,
+    bottom: 6,
     alignItems: 'center',
     zIndex: 20,
   },
   animatedWrap: {
     alignItems: 'center',
   },
-  bubble: {
+  cloudBubble: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.primaryDark,
-    borderRadius: radii.pill,
-    paddingVertical: 9,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: '#E8E4DC',
+    borderRadius: 28,
+    paddingVertical: 8,
     paddingLeft: 10,
     paddingRight: 10,
     gap: 8,
@@ -168,40 +174,61 @@ const styles = StyleSheet.create({
   ctaPress: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
+    gap: 8,
   },
-  sparkDot: {
-    width: 22,
-    height: 22,
+  ideaBadge: {
+    width: 26,
+    height: 26,
     borderRadius: radii.pill,
-    backgroundColor: 'rgba(234, 88, 12, 0.18)',
+    backgroundColor: colors.primaryContainer,
     alignItems: 'center',
     justifyContent: 'center',
   },
   message: {
     fontSize: 12.5,
-    fontWeight: '700',
-    color: colors.onPrimary,
+    fontWeight: '600',
+    color: colors.textPrimary,
     letterSpacing: -0.1,
   },
   closeBtn: {
     width: 22,
     height: 22,
     borderRadius: radii.pill,
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    backgroundColor: colors.surfaceSubtle,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: spacing.xs / 2,
   },
-  pointerTail: {
-    width: 0,
-    height: 0,
-    borderLeftWidth: 7,
-    borderRightWidth: 7,
-    borderTopWidth: 7,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-    borderTopColor: colors.primaryDark,
-    marginTop: -1,
+  thoughtTrail: {
+    alignItems: 'center',
+    marginTop: 4,
+    gap: 3,
+  },
+  thoughtDotLg: {
+    width: 11,
+    height: 11,
+    borderRadius: radii.pill,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: '#E8E4DC',
+    marginRight: 4,
+  },
+  thoughtDotMd: {
+    width: 7,
+    height: 7,
+    borderRadius: radii.pill,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: '#E8E4DC',
+    marginLeft: 3,
+  },
+  thoughtDotSm: {
+    width: 4.5,
+    height: 4.5,
+    borderRadius: radii.pill,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: '#E8E4DC',
+    marginRight: 1,
   },
 });

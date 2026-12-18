@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FirebaseApp, getApp, getApps, initializeApp } from 'firebase/app';
 import * as FirebaseAuthModule from 'firebase/auth';
 import { Auth, getAuth, initializeAuth, Persistence } from 'firebase/auth';
-import { Firestore, getFirestore } from 'firebase/firestore';
+import { Firestore, getFirestore, initializeFirestore } from 'firebase/firestore';
 import { Platform } from 'react-native';
 
 type ReactNativeAuthModule = typeof FirebaseAuthModule & {
@@ -69,6 +69,14 @@ export function getFirebaseDb(): Firestore {
   if (cachedDb) {
     return cachedDb;
   }
-  cachedDb = getFirestore(getFirebaseApp());
+  const app = getFirebaseApp();
+  try {
+    cachedDb = initializeFirestore(app, {
+      experimentalAutoDetectLongPolling: true,
+    });
+  } catch {
+    // Handles Fast Refresh / hot reload when Firestore was already initialized.
+    cachedDb = getFirestore(app);
+  }
   return cachedDb;
 }
