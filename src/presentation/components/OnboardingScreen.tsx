@@ -13,7 +13,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { requestNotificationPermission } from '../../data/notifications/notificationService';
+import { notificationScheduler } from '../di/container';
 import { useOnboardingStore } from '../store/useOnboardingStore';
 import { useSplashStore } from '../store/useSplashStore';
 import { cardElevation, colors, radii, spacing } from '../theme/tokens';
@@ -143,7 +143,7 @@ export function OnboardingScreen() {
   const handleGotIt = async () => {
     setIsRequesting(true);
     try {
-      await requestNotificationPermission();
+      await notificationScheduler.requestPermission();
       await completeOnboarding();
       router.replace('/(auth)/login');
     } finally {

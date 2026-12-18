@@ -10,6 +10,7 @@ import {
 } from 'expo-notifications';
 import { Platform } from 'react-native';
 import { Task } from '../../domain/entities/Task';
+import { NotificationScheduler } from '../../domain/services/NotificationScheduler';
 
 const REMINDER_CHANNEL_ID = 'gig-reminders';
 
@@ -150,3 +151,11 @@ export async function syncTaskReminders(tasks: Task[]): Promise<void> {
   }
   await Promise.all(tasks.map((task) => scheduleTaskReminder(task)));
 }
+
+export const notificationScheduler: NotificationScheduler = {
+  hasPermission: hasNotificationPermission,
+  requestPermission: requestNotificationPermission,
+  scheduleTaskReminder,
+  cancelTaskReminder,
+  syncTaskReminders,
+};

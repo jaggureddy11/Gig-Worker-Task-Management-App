@@ -25,6 +25,10 @@ export function validatePassword(password: string): string {
 export class AuthUseCases {
   constructor(private readonly repository: AuthRepository) {}
 
+  isConfigured(): boolean {
+    return this.repository.isConfigured();
+  }
+
   async signIn(email: string, password: string): Promise<AuthUser> {
     const normalizedEmail = validateEmail(email);
     if (password.length === 0) {

@@ -13,8 +13,6 @@ import { getFirebaseDb, isFirebaseConfigured } from '../firebase/firebaseConfig'
 import { mapFirebaseError } from '../firebase/firebaseErrorMapper';
 import { LocalTaskStorage, PendingMutation } from '../local/localTaskStorage';
 
-const DEMO_USER_PREFIX = 'demo_';
-
 function generateTaskId(): string {
   return `task_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 }
@@ -71,8 +69,8 @@ function mapFirestoreDoc(
 export class OfflineFirstTaskRepository implements TaskRepository {
   constructor(private readonly localStorage: LocalTaskStorage) {}
 
-  private isRemoteEnabled(userId: string): boolean {
-    return isFirebaseConfigured() && !userId.startsWith(DEMO_USER_PREFIX);
+  private isRemoteEnabled(): boolean {
+    return isFirebaseConfigured();
   }
 
   private getTaskDocRef(userId: string, taskId: string) {
@@ -84,18 +82,11 @@ export class OfflineFirstTaskRepository implements TaskRepository {
   }
 
   async getCachedTasks(userId: string): Promise<Task[]> {
-    if (userId.startsWith(DEMO_USER_PREFIX)) {
-      return this.localStorage.seedDemoTasksIfFirstRun(userId);
-    }
     return this.localStorage.loadTasks(userId);
   }
 
   async fetchTasks(userId: string): Promise<Task[]> {
-    if (userId.startsWith(DEMO_USER_PREFIX)) {
-      return this.localStorage.seedDemoTasksIfFirstRun(userId);
-    }
-
-    if (!this.isRemoteEnabled(userId)) {
+    if (!this.isRemoteEnabled()) {
       return this.localStorage.loadTasks(userId);
     }
 
@@ -117,7 +108,7 @@ export class OfflineFirstTaskRepository implements TaskRepository {
   }
 
   subscribeTasks(userId: string, onTasks: (tasks: Task[]) => void): () => void {
-    if (!this.isRemoteEnabled(userId)) {
+    if (!this.isRemoteEnabled()) {
       return () => {};
     }
 
@@ -142,7 +133,7 @@ export class OfflineFirstTaskRepository implements TaskRepository {
 
   async createTask(userId: string, input: CreateTaskInput): Promise<Task> {
     const now = Date.now();
-    const isRemote = this.isRemoteEnabled(userId);
+    const isRemote = this.isRemoteEnabled();
 
     const newTask: Task = {
       id: generateTaskId(),
@@ -190,7 +181,7 @@ export class OfflineFirstTaskRepository implements TaskRepository {
       throw new AppError('task/not-found', 'Task could not be found.');
     }
 
-    const isRemote = this.isRemoteEnabled(userId);
+    const isRemote = this.isRemoteEnabled();
     const updatedTask: Task = {
       ...existing,
       ...patch,
@@ -227,7 +218,7 @@ export class OfflineFirstTaskRepository implements TaskRepository {
     const next = cached.filter((item) => item.id !== taskId);
     await this.localStorage.saveTasks(userId, next);
 
-    if (!this.isRemoteEnabled(userId)) {
+    if (!this.isRemoteEnabled()) {
       return;
     }
 
@@ -244,7 +235,7 @@ export class OfflineFirstTaskRepository implements TaskRepository {
   }
 
   async syncPendingMutations(userId: string): Promise<Task[]> {
-    if (!this.isRemoteEnabled(userId)) {
+    if (!this.isRemoteEnabled()) {
       return this.getCachedTasks(userId);
     }
 

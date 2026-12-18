@@ -291,11 +291,9 @@ export function TaskDashboardScreen() {
 
   const handleSignOut = () => {
     confirmAction({
-      title: user?.isDemo ? 'Exit offline demo?' : 'Log out?',
-      message: user?.isDemo
-        ? 'Your demo tasks stay saved locally on this device.'
-        : 'Your tasks stay safely cached locally and synced.',
-      confirmLabel: user?.isDemo ? 'Exit Demo' : 'Log Out',
+      title: 'Log out?',
+      message: 'Your tasks stay safely cached locally and synced.',
+      confirmLabel: 'Log Out',
       onConfirm: async () => {
         await signOut();
         reset();

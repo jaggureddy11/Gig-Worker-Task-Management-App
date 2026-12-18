@@ -1,5 +1,4 @@
 import { create } from 'zustand';
-import { isFirebaseConfigured } from '../../data/firebase/firebaseConfig';
 import { AuthUser } from '../../domain/entities/User';
 import { getErrorMessage } from '../../domain/errors/AppError';
 import { AuthUseCases } from '../../domain/usecases/authUseCases';
@@ -17,7 +16,6 @@ export interface AuthState {
   signUp: (email: string, password: string, displayName?: string) => Promise<boolean>;
   signInWithGoogle: () => Promise<boolean>;
   sendPasswordReset: (email: string) => Promise<boolean>;
-  enterDemoMode: (displayName?: string) => void;
   signOut: () => Promise<void>;
   clearError: () => void;
   clearMessages: () => void;
@@ -30,7 +28,7 @@ export function createAuthStore(useCases: AuthUseCases) {
     isSubmitting: false,
     error: null,
     infoMessage: null,
-    firebaseConfigured: isFirebaseConfigured(),
+    firebaseConfigured: useCases.isConfigured(),
 
     initAuthListener: () => {
       const fallbackTimer = setTimeout(() => {
@@ -42,11 +40,6 @@ export function createAuthStore(useCases: AuthUseCases) {
       try {
         const unsubscribe = useCases.subscribeAuthState((firebaseUser) => {
           clearTimeout(fallbackTimer);
-          const currentUser = get().user;
-          if (currentUser?.isDemo && firebaseUser === null) {
-            set({ isInitializing: false });
-            return;
-          }
           set({ user: firebaseUser, isInitializing: false });
         });
         return () => {
@@ -126,35 +119,10 @@ export function createAuthStore(useCases: AuthUseCases) {
       }
     },
 
-    enterDemoMode: (rawName) => {
-      const displayName = rawName?.trim() || 'Guest User';
-      const handle =
-        displayName
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, '.')
-          .replace(/^\.+|\.+$/g, '') || 'guest';
-
-      set({
-        user: {
-          uid: 'demo_gig_worker',
-          email: `${handle}@gig.local`,
-          displayName,
-          isDemo: true,
-        },
-        isInitializing: false,
-        isSubmitting: false,
-        error: null,
-        infoMessage: null,
-      });
-    },
-
     signOut: async () => {
-      const current = get().user;
       set({ isSubmitting: true, error: null, infoMessage: null });
       try {
-        if (!current?.isDemo) {
-          await useCases.signOut();
-        }
+        await useCases.signOut();
         set({ user: null, isSubmitting: false, error: null });
       } catch (error) {
         set({

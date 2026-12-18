@@ -24,7 +24,6 @@ function mapFirebaseUser(user: User | null): AuthUser | null {
     uid: user.uid,
     email: user.email ?? '',
     displayName: user.displayName ?? null,
-    isDemo: false,
   };
 }
 
@@ -32,12 +31,16 @@ function assertFirebaseConfigured(): void {
   if (!isFirebaseConfigured()) {
     throw new AppError(
       'auth/not-configured',
-      'Firebase credentials are not configured yet. Add EXPO_PUBLIC_FIREBASE_* values to .env, or try Demo Mode.'
+      'Firebase credentials are not configured yet. Add EXPO_PUBLIC_FIREBASE_* values to .env.'
     );
   }
 }
 
 export class FirebaseAuthRepository implements AuthRepository {
+  isConfigured(): boolean {
+    return isFirebaseConfigured();
+  }
+
   async signIn(email: string, password: string): Promise<AuthUser> {
     assertFirebaseConfigured();
     try {
@@ -69,7 +72,6 @@ export class FirebaseAuthRepository implements AuthRepository {
         uid: result.user.uid,
         email: result.user.email ?? credentials.email,
         displayName: credentials.displayName ?? result.user.displayName ?? null,
-        isDemo: false,
       };
     } catch (error) {
       throw mapFirebaseError(error);

@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as firebaseConfig from '../src/data/firebase/firebaseConfig';
 import { LocalTaskStorage } from '../src/data/local/localTaskStorage';
 import { OfflineFirstTaskRepository } from '../src/data/repositories/OfflineFirstTaskRepository';
 import { Task } from '../src/domain/entities/Task';
@@ -6,16 +7,18 @@ import { Task } from '../src/domain/entities/Task';
 describe('OfflineFirstTaskRepository & LocalTaskStorage', () => {
   beforeEach(async () => {
     await AsyncStorage.clear();
+    jest.restoreAllMocks();
   });
 
-  it('persists demo user tasks locally across create, update, and delete', async () => {
+  it('persists tasks locally across create, update, and delete when offline', async () => {
+    jest.spyOn(firebaseConfig, 'isFirebaseConfigured').mockReturnValue(false);
     const storage = new LocalTaskStorage();
     const repo = new OfflineFirstTaskRepository(storage);
 
-    const seeded = await repo.getCachedTasks('demo_worker_1');
-    expect(seeded.length).toBeGreaterThanOrEqual(4);
+    const initial = await repo.getCachedTasks('uid-offline-1');
+    expect(initial).toHaveLength(0);
 
-    const created = await repo.createTask('demo_worker_1', {
+    const created = await repo.createTask('uid-offline-1', {
       title: 'Evening pickup',
       description: 'Collect parcel from hub',
       dueDate: Date.now() + 7200_000,
@@ -23,13 +26,13 @@ describe('OfflineFirstTaskRepository & LocalTaskStorage', () => {
     });
     expect(created.syncStatus).toBe('synced');
 
-    const updated = await repo.updateTask('demo_worker_1', created.id, {
+    const updated = await repo.updateTask('uid-offline-1', created.id, {
       completed: true,
     });
     expect(updated.completed).toBe(true);
 
-    await repo.deleteTask('demo_worker_1', created.id);
-    const afterDelete = await repo.getCachedTasks('demo_worker_1');
+    await repo.deleteTask('uid-offline-1', created.id);
+    const afterDelete = await repo.getCachedTasks('uid-offline-1');
     expect(afterDelete.some((t: Task) => t.id === created.id)).toBe(false);
   });
 

@@ -1,12 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import {
-  hasNotificationPermission,
-  requestNotificationPermission,
-} from '../../data/notifications/notificationService';
 import { TaskSummary } from '../../domain/entities/Task';
 import { AuthUser } from '../../domain/entities/User';
+import { notificationScheduler } from '../di/container';
 import { cardElevation, colors, radii, spacing } from '../theme/tokens';
 
 interface ProfileViewProps {
@@ -51,11 +48,11 @@ export function ProfileView({
   const [notifEnabled, setNotifEnabled] = useState<boolean | null>(null);
 
   useEffect(() => {
-    void hasNotificationPermission().then(setNotifEnabled);
+    void notificationScheduler.hasPermission().then(setNotifEnabled);
   }, []);
 
   const handleRequestNotifications = async () => {
-    const granted = await requestNotificationPermission();
+    const granted = await notificationScheduler.requestPermission();
     setNotifEnabled(granted);
   };
 
@@ -70,11 +67,6 @@ export function ProfileView({
         </View>
         <Text style={styles.name}>{fullName}</Text>
         <Text style={styles.email}>{user.email}</Text>
-        {user.isDemo ? (
-          <View style={styles.demoChip}>
-            <Text style={styles.demoChipText}>Offline Demo Session</Text>
-          </View>
-        ) : null}
       </View>
 
       <View style={[styles.menuCard, cardElevation(1)]}>
@@ -155,9 +147,7 @@ export function ProfileView({
         >
           <View style={styles.menuLeft}>
             <Ionicons name="log-out-outline" size={20} color={colors.danger} />
-            <Text style={[styles.menuLabel, styles.logoutLabel]}>
-              {user.isDemo ? 'Exit Offline Demo' : 'Log Out'}
-            </Text>
+            <Text style={[styles.menuLabel, styles.logoutLabel]}>Log Out</Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
         </Pressable>
@@ -202,18 +192,6 @@ const styles = StyleSheet.create({
   email: {
     fontSize: 13.5,
     color: colors.textSecondary,
-  },
-  demoChip: {
-    marginTop: 4,
-    backgroundColor: colors.primaryContainer,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: radii.pill,
-  },
-  demoChipText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: colors.accent,
   },
   menuCard: {
     backgroundColor: colors.surface,

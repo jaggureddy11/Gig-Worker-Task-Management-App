@@ -7,9 +7,10 @@ export interface AuthCredentials {
 }
 
 /**
- * Contract for authentication providers (Firebase Auth or local demo mode).
+ * Contract for authentication providers (e.g., Firebase Authentication).
  */
 export interface AuthRepository {
+  isConfigured(): boolean;
   signIn(email: string, password: string): Promise<AuthUser>;
   signUp(credentials: AuthCredentials): Promise<AuthUser>;
   signInWithGoogle(): Promise<AuthUser>;
