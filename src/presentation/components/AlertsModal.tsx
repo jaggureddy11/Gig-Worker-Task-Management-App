@@ -6,12 +6,13 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Task } from '../../domain/entities/Task';
 import { isTaskOverdue } from '../../domain/usecases/taskRules';
-import { colors, radii, spacing } from '../theme/tokens';
+import { cardElevation, colors, radii, spacing } from '../theme/tokens';
 import { formatDueDate } from '../utils/dateFormat';
 
 interface AlertsModalProps {
@@ -33,24 +34,28 @@ export function AlertsModal({
   onFilterHighPriority,
 }: AlertsModalProps) {
   const insets = useSafeAreaInsets();
+  const { width: windowWidth } = useWindowDimensions();
+  const isWide = windowWidth >= 768;
 
   return (
     <Modal
       visible={visible}
-      animationType="slide"
+      animationType={isWide ? 'fade' : 'slide'}
       transparent
       statusBarTranslucent
       onRequestClose={onClose}
     >
-      <View style={styles.backdrop}>
+      <View style={[styles.backdrop, isWide && styles.backdropDesktop]}>
         <Pressable style={styles.scrim} onPress={onClose} />
         <View
           style={[
             styles.sheet,
-            { paddingBottom: Math.max(insets.bottom, spacing.lg) + 6 },
+            isWide
+              ? [styles.sheetDesktop, cardElevation(2)]
+              : { paddingBottom: Math.max(insets.bottom, spacing.lg) + 6 },
           ]}
         >
-          <View style={styles.handle} />
+          {!isWide ? <View style={styles.handle} /> : null}
 
           <View style={styles.header}>
             <Text style={styles.title}>Alerts</Text>
@@ -129,6 +134,10 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-end',
   },
+  backdropDesktop: {
+    justifyContent: 'center',
+    paddingHorizontal: spacing.xl,
+  },
   scrim: {
     ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(17, 17, 19, 0.4)',
@@ -144,6 +153,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.sm,
     gap: spacing.lg,
+  },
+  sheetDesktop: {
+    borderRadius: 24,
+    maxWidth: 480,
+    maxHeight: '78%',
+    paddingTop: spacing.xl,
+    paddingBottom: spacing.xl,
   },
   handle: {
     alignSelf: 'center',

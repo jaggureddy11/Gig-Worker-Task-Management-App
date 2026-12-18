@@ -13,6 +13,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -56,6 +57,8 @@ export function AuthFormScreen({ mode }: AuthFormScreenProps) {
   const [demoName, setDemoName] = useState('');
   const [demoError, setDemoError] = useState<string | null>(null);
   const resetAddTourForUser = useOnboardingStore((s) => s.resetAddTourForUser);
+  const { width: windowWidth } = useWindowDimensions();
+  const isWide = windowWidth >= 768;
 
   const logoSlotRef = useRef<React.ComponentRef<typeof View>>(null);
   const phase = useSplashStore((s) => s.phase);
@@ -161,11 +164,20 @@ export function AuthFormScreen({ mode }: AuthFormScreenProps) {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <ScrollView
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[
+            styles.scrollContent,
+            isWide && styles.scrollContentDesktop,
+          ]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {demoModePrompt ? (
+          <View
+            style={[
+              styles.authSurface,
+              isWide && [styles.authSurfaceDesktop, cardElevation(1)],
+            ]}
+          >
+            {demoModePrompt ? (
             <Pressable
               onPress={() => setDemoModePrompt(false)}
               style={styles.backBtn}
@@ -451,6 +463,7 @@ export function AuthFormScreen({ mode }: AuthFormScreenProps) {
               </>
             )}
           </Animated.View>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -470,10 +483,25 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing.xxl,
     paddingVertical: spacing.xxxl,
-    gap: spacing.xl,
     maxWidth: 440,
     width: '100%',
     alignSelf: 'center',
+  },
+  scrollContentDesktop: {
+    maxWidth: 480,
+    paddingHorizontal: spacing.lg,
+  },
+  authSurface: {
+    gap: spacing.xl,
+    width: '100%',
+  },
+  authSurfaceDesktop: {
+    backgroundColor: colors.surface,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: '#EAE8E3',
+    paddingHorizontal: spacing.xxl,
+    paddingVertical: spacing.xxxl,
   },
   backBtn: {
     width: 36,

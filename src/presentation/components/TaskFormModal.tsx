@@ -15,6 +15,7 @@ import {
   Switch,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -24,6 +25,7 @@ import {
   TaskPriority,
 } from '../../domain/entities/Task';
 import {
+  cardElevation,
   colors,
   priorityTheme,
   radii,
@@ -110,10 +112,13 @@ export function TaskFormModal({
   onClose,
   onSubmit,
 }: TaskFormModalProps) {
+  const { width: windowWidth } = useWindowDimensions();
+  const isWide = windowWidth >= 768;
+
   return (
     <Modal
       visible={visible}
-      animationType="slide"
+      animationType={isWide ? 'fade' : 'slide'}
       transparent
       statusBarTranslucent
       onRequestClose={onClose}
@@ -124,6 +129,7 @@ export function TaskFormModal({
           editingTask={editingTask}
           isSaving={isSaving}
           serverError={serverError}
+          isWide={isWide}
           onClose={onClose}
           onSubmit={onSubmit}
         />
@@ -136,6 +142,7 @@ interface TaskFormSheetProps {
   editingTask: Task | null;
   isSaving: boolean;
   serverError?: string | null;
+  isWide: boolean;
   onClose: () => void;
   onSubmit: (input: TaskFormSubmitPayload) => Promise<boolean>;
 }
@@ -144,6 +151,7 @@ function TaskFormSheet({
   editingTask,
   isSaving,
   serverError,
+  isWide,
   onClose,
   onSubmit,
 }: TaskFormSheetProps) {
@@ -224,16 +232,18 @@ function TaskFormSheet({
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={styles.backdrop}
+      style={[styles.backdrop, isWide && styles.backdropDesktop]}
     >
       <Pressable style={styles.scrim} onPress={onClose} />
       <View
         style={[
           styles.sheet,
-          { paddingBottom: Math.max(insets.bottom, spacing.lg) + 6 },
+          isWide
+            ? [styles.sheetDesktop, cardElevation(2)]
+            : { paddingBottom: Math.max(insets.bottom, spacing.lg) + 6 },
         ]}
       >
-        <View style={styles.handle} />
+        {!isWide ? <View style={styles.handle} /> : null}
 
         <View style={styles.sheetHeader}>
           <Text style={styles.sheetTitle}>
@@ -519,6 +529,10 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-end',
   },
+  backdropDesktop: {
+    justifyContent: 'center',
+    paddingHorizontal: spacing.xl,
+  },
   scrim: {
     ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(17, 17, 19, 0.36)',
@@ -534,6 +548,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.sm,
     gap: spacing.md,
+  },
+  sheetDesktop: {
+    borderRadius: 24,
+    maxWidth: 520,
+    maxHeight: '84%',
+    paddingTop: spacing.xl,
+    paddingBottom: spacing.xl,
   },
   handle: {
     alignSelf: 'center',
@@ -601,9 +622,10 @@ const styles = StyleSheet.create({
   },
   sectionRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: spacing.md,
+    gap: spacing.sm,
   },
   sectionBlock: {
     gap: 10,
