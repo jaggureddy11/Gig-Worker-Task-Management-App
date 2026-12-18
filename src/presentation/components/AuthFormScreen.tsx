@@ -5,7 +5,6 @@ import {
   ActivityIndicator,
   Animated,
   Easing,
-  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -17,9 +16,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { prepareDemoTasks } from '../di/container';
 import { useAuthStore } from '../store/useAuthStore';
-import { useOnboardingStore } from '../store/useOnboardingStore';
 import { useSplashStore } from '../store/useSplashStore';
 import {
   cardElevation,
@@ -41,7 +38,6 @@ export function AuthFormScreen({ mode }: AuthFormScreenProps) {
     signUp,
     signInWithGoogle,
     sendPasswordReset,
-    enterDemoMode,
     isSubmitting,
     error,
     infoMessage,
@@ -53,10 +49,6 @@ export function AuthFormScreen({ mode }: AuthFormScreenProps) {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [focusedField, setFocusedField] = useState<'name' | 'email' | 'password' | null>(null);
-  const [demoModePrompt, setDemoModePrompt] = useState(false);
-  const [demoName, setDemoName] = useState('');
-  const [demoError, setDemoError] = useState<string | null>(null);
-  const resetAddTourForUser = useOnboardingStore((s) => s.resetAddTourForUser);
   const { width: windowWidth } = useWindowDimensions();
   const isWide = windowWidth >= 768;
 
@@ -138,25 +130,6 @@ export function AuthFormScreen({ mode }: AuthFormScreenProps) {
     await sendPasswordReset(email);
   };
 
-  const handleOpenDemoPrompt = () => {
-    clearMessages();
-    setDemoError(null);
-    setDemoName('');
-    setDemoModePrompt(true);
-  };
-
-  const handleConfirmDemo = async () => {
-    const trimmed = demoName.trim();
-    if (trimmed.length === 0) {
-      setDemoError('Please enter your name to continue.');
-      return;
-    }
-    Keyboard.dismiss();
-    await prepareDemoTasks('demo_gig_worker');
-    await resetAddTourForUser('demo_gig_worker');
-    enterDemoMode(trimmed);
-  };
-
   return (
     <SafeAreaView style={styles.safeArea}>
       <KeyboardAvoidingView
@@ -177,16 +150,7 @@ export function AuthFormScreen({ mode }: AuthFormScreenProps) {
               isWide && [styles.authSurfaceDesktop, cardElevation(1)],
             ]}
           >
-            {demoModePrompt ? (
-            <Pressable
-              onPress={() => setDemoModePrompt(false)}
-              style={styles.backBtn}
-              hitSlop={10}
-              accessibilityLabel="Back to Sign In"
-            >
-              <Ionicons name="chevron-back" size={22} color={colors.textPrimary} />
-            </Pressable>
-          ) : isRegister ? (
+            {isRegister ? (
             <Link href="/(auth)/login" replace asChild>
               <Pressable
                 onPress={clearMessages}
@@ -218,57 +182,7 @@ export function AuthFormScreen({ mode }: AuthFormScreenProps) {
               },
             ]}
           >
-            {demoModePrompt ? (
-              <>
-                <View style={styles.headingGroup}>
-                  <Text style={styles.title}>What&apos;s your name?</Text>
-                  <Text style={styles.subtitle}>
-                    Explore offline with sample tasks
-                  </Text>
-                </View>
-
-                {demoError ? (
-                  <View style={styles.errorBox} accessibilityRole="alert">
-                    <Ionicons name="alert-circle" size={18} color={colors.danger} />
-                    <Text style={styles.errorText}>{demoError}</Text>
-                  </View>
-                ) : null}
-
-                <View style={styles.inputShell}>
-                  <Ionicons name="person-outline" size={18} color={colors.textMuted} />
-                  <TextInput
-                    value={demoName}
-                    onChangeText={(text) => {
-                      if (demoError) setDemoError(null);
-                      setDemoName(text);
-                    }}
-                    placeholder="Your name"
-                    placeholderTextColor={colors.textMuted}
-                    autoCapitalize="words"
-                    autoFocus
-                    maxLength={40}
-                    returnKeyType="done"
-                    onSubmitEditing={handleConfirmDemo}
-                    underlineColorAndroid="transparent"
-                    style={[styles.input, webInputReset]}
-                  />
-                </View>
-
-                <Pressable
-                  onPress={handleConfirmDemo}
-                  style={({ pressed }) => [
-                    styles.primaryButton,
-                    cardElevation(1),
-                    pressed && styles.buttonPressed,
-                  ]}
-                  accessibilityRole="button"
-                >
-                  <Text style={styles.primaryButtonText}>Continue</Text>
-                </Pressable>
-              </>
-            ) : (
-              <>
-                <View style={styles.headingGroup}>
+            <View style={styles.headingGroup}>
               <Text style={styles.title}>
                 {isRegister ? 'Create Account' : 'Welcome back'}
               </Text>
@@ -456,12 +370,6 @@ export function AuthFormScreen({ mode }: AuthFormScreenProps) {
                 </Pressable>
               </Link>
             </View>
-
-            <Pressable onPress={handleOpenDemoPrompt} style={styles.demoLinkWrap}>
-              <Text style={styles.demoLinkText}>Try offline demo</Text>
-            </Pressable>
-              </>
-            )}
           </Animated.View>
           </View>
         </ScrollView>
@@ -658,14 +566,5 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
     color: colors.accent,
-  },
-  demoLinkWrap: {
-    alignSelf: 'center',
-    paddingVertical: 4,
-  },
-  demoLinkText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.textMuted,
   },
 });

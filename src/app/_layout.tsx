@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
 import {
   Syne_700Bold,
@@ -33,6 +34,7 @@ export default function RootLayout() {
   const { user, isInitializing, initAuthListener } = useAuthStore();
   const { isLoaded: onboardingLoaded, loadOnboardingStatus } = useOnboardingStore();
   const [fontsLoaded, fontError] = useFonts({
+    ...Ionicons.font,
     SpaceGrotesk_700Bold,
     Syne_700Bold,
     Syne_800ExtraBold,

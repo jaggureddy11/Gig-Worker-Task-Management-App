@@ -30,6 +30,19 @@ export function SplashOverlay({ ready, expectsAuthScreen }: SplashOverlayProps) 
   const [introHoldDone, setIntroHoldDone] = useState(false);
   const [targetWaitTimedOut, setTargetWaitTimedOut] = useState(false);
   const morphStartedRef = useRef(false);
+  const isMountedRef = useRef(true);
+  const failsafeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      if (failsafeTimerRef.current) {
+        clearTimeout(failsafeTimerRef.current);
+        failsafeTimerRef.current = null;
+      }
+    };
+  }, []);
 
   const [scale] = useState(() => new Animated.Value(0.82));
   const [translateX] = useState(() => new Animated.Value(0));
@@ -78,6 +91,16 @@ export function SplashOverlay({ ready, expectsAuthScreen }: SplashOverlayProps) 
   }, [ready, introHoldDone, measureTarget, phase]);
 
   useEffect(() => {
+    if (phase !== 'morphing') {
+      return;
+    }
+    const hardStop = setTimeout(() => {
+      setPhase('done');
+    }, 950);
+    return () => clearTimeout(hardStop);
+  }, [phase, setPhase]);
+
+  useEffect(() => {
     if (!ready || !introHoldDone || phase !== 'intro' || morphStartedRef.current) {
       return;
     }
@@ -86,22 +109,20 @@ export function SplashOverlay({ ready, expectsAuthScreen }: SplashOverlayProps) 
     }
 
     morphStartedRef.current = true;
-    let unmounted = false;
-    let failsafeTimer: ReturnType<typeof setTimeout> | null = null;
 
     const finish = () => {
-      if (failsafeTimer) {
-        clearTimeout(failsafeTimer);
-        failsafeTimer = null;
+      if (failsafeTimerRef.current) {
+        clearTimeout(failsafeTimerRef.current);
+        failsafeTimerRef.current = null;
       }
-      if (!unmounted) {
+      if (isMountedRef.current) {
         setPhase('done');
       }
     };
 
     const runMorph = async () => {
       const targetRect = measureTarget ? await measureTarget() : null;
-      if (unmounted) {
+      if (!isMountedRef.current) {
         return;
       }
 
@@ -114,7 +135,7 @@ export function SplashOverlay({ ready, expectsAuthScreen }: SplashOverlayProps) 
         const deltaX = targetCenterX - windowWidth / 2;
         const deltaY = targetCenterY - windowHeight / 2;
 
-        failsafeTimer = setTimeout(finish, 800);
+        failsafeTimerRef.current = setTimeout(finish, 800);
 
         Animated.parallel([
           Animated.timing(bgOpacity, {
@@ -152,7 +173,7 @@ export function SplashOverlay({ ready, expectsAuthScreen }: SplashOverlayProps) 
         return;
       }
 
-      failsafeTimer = setTimeout(finish, 420);
+      failsafeTimerRef.current = setTimeout(finish, 420);
 
       Animated.parallel([
         Animated.timing(bgOpacity, {
@@ -177,13 +198,6 @@ export function SplashOverlay({ ready, expectsAuthScreen }: SplashOverlayProps) 
     };
 
     void runMorph();
-
-    return () => {
-      unmounted = true;
-      if (failsafeTimer) {
-        clearTimeout(failsafeTimer);
-      }
-    };
   }, [
     ready,
     introHoldDone,
