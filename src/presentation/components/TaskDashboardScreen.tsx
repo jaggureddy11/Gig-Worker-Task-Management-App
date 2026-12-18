@@ -503,7 +503,7 @@ export function TaskDashboardScreen() {
           message={
             tasks.length === 0
               ? 'Tap + to add your first task'
-              : 'Tap + anytime to add a task'
+              : 'Tap + to add a new task'
           }
           onPressCta={handleOpenCreate}
           onDismiss={handleDismissAddTour}

@@ -17,6 +17,7 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuthStore } from '../store/useAuthStore';
+import { useOnboardingStore } from '../store/useOnboardingStore';
 import { useSplashStore } from '../store/useSplashStore';
 import {
   cardElevation,
@@ -53,6 +54,7 @@ export function AuthFormScreen({ mode }: AuthFormScreenProps) {
   const [demoModalVisible, setDemoModalVisible] = useState(false);
   const [demoName, setDemoName] = useState('');
   const [demoError, setDemoError] = useState<string | null>(null);
+  const resetAddTourForUser = useOnboardingStore((s) => s.resetAddTourForUser);
   const insets = useSafeAreaInsets();
 
   const logoSlotRef = useRef<React.ComponentRef<typeof View>>(null);
@@ -139,12 +141,13 @@ export function AuthFormScreen({ mode }: AuthFormScreenProps) {
     setDemoModalVisible(true);
   };
 
-  const handleConfirmDemo = () => {
+  const handleConfirmDemo = async () => {
     const trimmed = demoName.trim();
     if (trimmed.length === 0) {
       setDemoError('Please enter your name to continue.');
       return;
     }
+    await resetAddTourForUser('demo_gig_worker');
     setDemoModalVisible(false);
     enterDemoMode(trimmed);
   };

@@ -15,6 +15,7 @@ interface OnboardingState {
   resetOnboarding: () => Promise<void>;
   loadAddTourStatus: (userId: string) => Promise<void>;
   dismissAddTour: (userId: string) => Promise<void>;
+  resetAddTourForUser: (userId: string) => Promise<void>;
   resetAddTourSession: () => void;
 }
 
@@ -80,6 +81,19 @@ export const useOnboardingStore = create<OnboardingState>((set) => ({
     set({ hasSeenAddTour: true, addTourLoaded: true });
     try {
       await AsyncStorage.setItem(addTourKey(userId), 'true');
+    } catch {
+      // Non-fatal.
+    }
+  },
+
+  resetAddTourForUser: async (userId) => {
+    set({
+      addTourUserId: userId,
+      hasSeenAddTour: false,
+      addTourLoaded: true,
+    });
+    try {
+      await AsyncStorage.removeItem(addTourKey(userId));
     } catch {
       // Non-fatal.
     }
