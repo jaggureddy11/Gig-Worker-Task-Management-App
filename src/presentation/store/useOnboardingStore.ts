@@ -2,18 +2,28 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 
 const ONBOARDING_KEY = '@gigpulse/onboarding_complete';
+const addTourKey = (userId: string) => `@gigpulse/add_tour_seen:${userId}`;
 
 interface OnboardingState {
   hasCompletedOnboarding: boolean | null;
   isLoaded: boolean;
+  addTourUserId: string | null;
+  hasSeenAddTour: boolean;
+  addTourLoaded: boolean;
   loadOnboardingStatus: () => Promise<void>;
   completeOnboarding: () => Promise<void>;
   resetOnboarding: () => Promise<void>;
+  loadAddTourStatus: (userId: string) => Promise<void>;
+  dismissAddTour: (userId: string) => Promise<void>;
+  resetAddTourSession: () => void;
 }
 
 export const useOnboardingStore = create<OnboardingState>((set) => ({
   hasCompletedOnboarding: null,
   isLoaded: false,
+  addTourUserId: null,
+  hasSeenAddTour: true,
+  addTourLoaded: false,
 
   loadOnboardingStatus: async () => {
     try {
@@ -46,5 +56,40 @@ export const useOnboardingStore = create<OnboardingState>((set) => ({
     } catch {
       // Non-fatal.
     }
+  },
+
+  loadAddTourStatus: async (userId) => {
+    set({ addTourUserId: userId, addTourLoaded: false });
+    try {
+      const value = await AsyncStorage.getItem(addTourKey(userId));
+      set({
+        addTourUserId: userId,
+        hasSeenAddTour: value === 'true',
+        addTourLoaded: true,
+      });
+    } catch {
+      set({
+        addTourUserId: userId,
+        hasSeenAddTour: false,
+        addTourLoaded: true,
+      });
+    }
+  },
+
+  dismissAddTour: async (userId) => {
+    set({ hasSeenAddTour: true, addTourLoaded: true });
+    try {
+      await AsyncStorage.setItem(addTourKey(userId), 'true');
+    } catch {
+      // Non-fatal.
+    }
+  },
+
+  resetAddTourSession: () => {
+    set({
+      addTourUserId: null,
+      hasSeenAddTour: true,
+      addTourLoaded: false,
+    });
   },
 }));

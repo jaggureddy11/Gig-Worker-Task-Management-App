@@ -1,7 +1,15 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import React from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import {
+  Animated,
+  Easing,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { cardElevation, colors, radii, spacing } from '../theme/tokens';
 
@@ -9,10 +17,13 @@ export type DashboardTab = 'home' | 'profile';
 
 interface BottomTabBarProps {
   activeTab: DashboardTab;
+  highlightAdd?: boolean;
   onSelectHome: () => void;
   onOpenAdd: () => void;
   onSelectProfile: () => void;
 }
+
+const USE_NATIVE_DRIVER = Platform.OS !== 'web';
 
 /**
  * Symmetrical bottom navigation bar with Material 3 active indicator pills
@@ -20,11 +31,58 @@ interface BottomTabBarProps {
  */
 export function BottomTabBar({
   activeTab,
+  highlightAdd = false,
   onSelectHome,
   onOpenAdd,
   onSelectProfile,
 }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
+  const [pulseScale] = useState(() => new Animated.Value(1));
+  const [pulseOpacity] = useState(() => new Animated.Value(0));
+
+  useEffect(() => {
+    if (!highlightAdd) {
+      pulseScale.setValue(1);
+      pulseOpacity.setValue(0);
+      return;
+    }
+
+    const loop = Animated.loop(
+      Animated.parallel([
+        Animated.sequence([
+          Animated.timing(pulseScale, {
+            toValue: 1.42,
+            duration: 1200,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: USE_NATIVE_DRIVER,
+          }),
+          Animated.timing(pulseScale, {
+            toValue: 1,
+            duration: 0,
+            useNativeDriver: USE_NATIVE_DRIVER,
+          }),
+        ]),
+        Animated.sequence([
+          Animated.timing(pulseOpacity, {
+            toValue: 0.55,
+            duration: 160,
+            useNativeDriver: USE_NATIVE_DRIVER,
+          }),
+          Animated.timing(pulseOpacity, {
+            toValue: 0,
+            duration: 1040,
+            easing: Easing.out(Easing.quad),
+            useNativeDriver: USE_NATIVE_DRIVER,
+          }),
+        ]),
+      ])
+    );
+    loop.start();
+
+    return () => {
+      loop.stop();
+    };
+  }, [highlightAdd, pulseScale, pulseOpacity]);
 
   const triggerHaptic = () => {
     if (Platform.OS !== 'web') {
@@ -73,6 +131,18 @@ export function BottomTabBar({
         </Pressable>
 
         <View style={styles.centerSlot}>
+          {highlightAdd ? (
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                styles.pulseHalo,
+                {
+                  opacity: pulseOpacity,
+                  transform: [{ scale: pulseScale }],
+                },
+              ]}
+            />
+          ) : null}
           <Pressable
             onPress={() => {
               triggerHaptic();
@@ -174,6 +244,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
+  },
+  pulseHalo: {
+    position: 'absolute',
+    width: 54,
+    height: 44,
+    borderRadius: 16,
+    backgroundColor: colors.accent,
   },
   addFab: {
     width: 54,

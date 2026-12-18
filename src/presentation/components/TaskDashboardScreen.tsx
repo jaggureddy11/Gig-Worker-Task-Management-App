@@ -24,10 +24,12 @@ import {
   TaskSection,
 } from '../../domain/usecases/taskRules';
 import { useAuthStore } from '../store/useAuthStore';
+import { useOnboardingStore } from '../store/useOnboardingStore';
 import { useSplashStore } from '../store/useSplashStore';
 import { useTaskStore } from '../store/useTaskStore';
 import { colors, radii, spacing } from '../theme/tokens';
 import { confirmAction } from '../utils/confirmDialog';
+import { AddTaskTourTooltip } from './AddTaskTourTooltip';
 import { AlertsModal } from './AlertsModal';
 import { BottomTabBar, DashboardTab } from './BottomTabBar';
 import { BrandLogo } from './BrandLogo';
@@ -58,6 +60,14 @@ function getFormattedToday(): string {
 
 export function TaskDashboardScreen() {
   const { user, signOut } = useAuthStore();
+  const {
+    addTourLoaded,
+    addTourUserId,
+    hasSeenAddTour,
+    loadAddTourStatus,
+    dismissAddTour,
+    resetAddTourSession,
+  } = useOnboardingStore();
   const {
     tasks,
     statusFilter,
@@ -159,10 +169,12 @@ export function TaskDashboardScreen() {
     const uid = user?.uid;
     if (!uid) {
       reset();
+      resetAddTourSession();
       return;
     }
 
     void loadTasks(uid);
+    void loadAddTourStatus(uid);
     const unsubscribeRemote = subscribeToTasks(uid);
 
     const appStateSub = AppState.addEventListener('change', (nextState) => {
@@ -186,7 +198,15 @@ export function TaskDashboardScreen() {
         window.removeEventListener('online', handleWebOnline);
       }
     };
-  }, [user?.uid, loadTasks, subscribeToTasks, refreshTasks, reset]);
+  }, [
+    user?.uid,
+    loadTasks,
+    loadAddTourStatus,
+    subscribeToTasks,
+    refreshTasks,
+    reset,
+    resetAddTourSession,
+  ]);
 
   const summary = useMemo(() => computeTaskSummary(tasks), [tasks]);
 
@@ -228,7 +248,14 @@ export function TaskDashboardScreen() {
     return raw.charAt(0).toUpperCase() + raw.slice(1);
   }, [user]);
 
+  const handleDismissAddTour = () => {
+    if (user?.uid && !hasSeenAddTour) {
+      void dismissAddTour(user.uid);
+    }
+  };
+
   const handleOpenCreate = () => {
+    handleDismissAddTour();
     clearError();
     setEditingTask(null);
     setModalVisible(true);
@@ -268,6 +295,15 @@ export function TaskDashboardScreen() {
       },
     });
   };
+
+  const showAddTour =
+    phase === 'done' &&
+    activeTab === 'home' &&
+    !modalVisible &&
+    !isLoading &&
+    addTourLoaded &&
+    addTourUserId === user?.uid &&
+    !hasSeenAddTour;
 
   if (!user) {
     return null;
@@ -461,10 +497,22 @@ export function TaskDashboardScreen() {
             }
           />
         )}
+
+        <AddTaskTourTooltip
+          visible={showAddTour}
+          message={
+            tasks.length === 0
+              ? 'Tap + to add your first task'
+              : 'Tap + anytime to add a task'
+          }
+          onPressCta={handleOpenCreate}
+          onDismiss={handleDismissAddTour}
+        />
       </Animated.View>
 
       <BottomTabBar
         activeTab={activeTab}
+        highlightAdd={showAddTour}
         onSelectHome={() => setActiveTab('home')}
         onOpenAdd={handleOpenCreate}
         onSelectProfile={() => setActiveTab('profile')}
