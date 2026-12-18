@@ -6,6 +6,12 @@
 
 ---
 
+## UI Screens
+
+<div align="center">
+  <img src="assets/screenshots/app-screens.jpg" alt="Gig. App UI Screens — Login, Tasks, Add Task, and Profile" width="100%" />
+</div>
+
 ## Features
 
 - **Authentication**: Email/Password and Google sign-in via Firebase Auth.
