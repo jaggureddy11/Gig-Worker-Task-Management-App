@@ -2,6 +2,7 @@
   <img src="assets/gig-logo.svg" alt="Gig. Logo" width="200" />
   <br /><br />
   <p>Task management mobile app built with React Native (Expo), TypeScript, Zustand, and Firebase.</p>
+  <p><strong>Live Demo:</strong> <a href="https://gigpulse-tasks.web.app">https://gigpulse-tasks.web.app</a></p>
 </div>
 
 ---
