@@ -64,5 +64,5 @@ Clean Architecture layout under `src/`:
 ```bash
 npm run typecheck   # tsc --noEmit
 npm run lint        # expo lint
-npm test            # jest (4 suites, 15 tests)
+npm test            # jest (4 suites, 16 tests)
 ```
