@@ -10,3 +10,7 @@ const taskRepository = new OfflineFirstTaskRepository(localTaskStorage);
 
 export const authUseCases = new AuthUseCases(authRepository);
 export const taskUseCases = new TaskUseCases(taskRepository);
+
+export async function prepareDemoTasks(userId: string): Promise<void> {
+  await localTaskStorage.ensureDemoTasksOnEntry(userId);
+}

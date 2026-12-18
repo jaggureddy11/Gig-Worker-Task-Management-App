@@ -5,6 +5,7 @@ import {
   ActivityIndicator,
   Animated,
   Easing,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -16,6 +17,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { prepareDemoTasks } from '../di/container';
 import { useAuthStore } from '../store/useAuthStore';
 import { useOnboardingStore } from '../store/useOnboardingStore';
 import { useSplashStore } from '../store/useSplashStore';
@@ -56,6 +58,15 @@ export function AuthFormScreen({ mode }: AuthFormScreenProps) {
   const [demoError, setDemoError] = useState<string | null>(null);
   const resetAddTourForUser = useOnboardingStore((s) => s.resetAddTourForUser);
   const insets = useSafeAreaInsets();
+  const demoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (demoTimerRef.current) {
+        clearTimeout(demoTimerRef.current);
+      }
+    };
+  }, []);
 
   const logoSlotRef = useRef<React.ComponentRef<typeof View>>(null);
   const phase = useSplashStore((s) => s.phase);
@@ -136,6 +147,7 @@ export function AuthFormScreen({ mode }: AuthFormScreenProps) {
   };
 
   const handleOpenDemoPrompt = () => {
+    clearMessages();
     setDemoError(null);
     setDemoName('');
     setDemoModalVisible(true);
@@ -147,9 +159,14 @@ export function AuthFormScreen({ mode }: AuthFormScreenProps) {
       setDemoError('Please enter your name to continue.');
       return;
     }
+    Keyboard.dismiss();
+    await prepareDemoTasks('demo_gig_worker');
     await resetAddTourForUser('demo_gig_worker');
     setDemoModalVisible(false);
-    enterDemoMode(trimmed);
+    // Let the modal and keyboard dismiss cleanly before route guard swaps stacks.
+    demoTimerRef.current = setTimeout(() => {
+      enterDemoMode(trimmed);
+    }, 110);
   };
 
   return (

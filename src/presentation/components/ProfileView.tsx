@@ -155,7 +155,9 @@ export function ProfileView({
         >
           <View style={styles.menuLeft}>
             <Ionicons name="log-out-outline" size={20} color={colors.danger} />
-            <Text style={[styles.menuLabel, styles.logoutLabel]}>Log Out</Text>
+            <Text style={[styles.menuLabel, styles.logoutLabel]}>
+              {user.isDemo ? 'Exit Offline Demo' : 'Log Out'}
+            </Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
         </Pressable>

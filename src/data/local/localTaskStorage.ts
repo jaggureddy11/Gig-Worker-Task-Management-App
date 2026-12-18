@@ -73,6 +73,13 @@ export class LocalTaskStorage {
     }
   }
 
+  async ensureDemoTasksOnEntry(userId: string): Promise<void> {
+    const existing = await this.loadTasks(userId);
+    if (existing.length === 0) {
+      await AsyncStorage.removeItem(demoSeededKey(userId));
+    }
+  }
+
   async seedDemoTasksIfFirstRun(userId: string): Promise<Task[]> {
     const alreadySeeded = await AsyncStorage.getItem(demoSeededKey(userId));
     if (alreadySeeded === 'true') {
