@@ -17,7 +17,7 @@ export interface AuthState {
   signUp: (email: string, password: string, displayName?: string) => Promise<boolean>;
   signInWithGoogle: () => Promise<boolean>;
   sendPasswordReset: (email: string) => Promise<boolean>;
-  enterDemoMode: () => void;
+  enterDemoMode: (displayName?: string) => void;
   signOut: () => Promise<void>;
   clearError: () => void;
   clearMessages: () => void;
@@ -126,12 +126,19 @@ export function createAuthStore(useCases: AuthUseCases) {
       }
     },
 
-    enterDemoMode: () => {
+    enterDemoMode: (rawName) => {
+      const displayName = rawName?.trim() || 'Guest User';
+      const handle =
+        displayName
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '.')
+          .replace(/^\.+|\.+$/g, '') || 'guest';
+
       set({
         user: {
           uid: 'demo_gig_worker',
-          email: 'demo@gig.app',
-          displayName: 'Guest User',
+          email: `${handle}@gig.local`,
+          displayName,
           isDemo: true,
         },
         isInitializing: false,

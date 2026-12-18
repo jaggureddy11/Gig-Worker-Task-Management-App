@@ -80,13 +80,26 @@ export class LocalTaskStorage {
     }
 
     const now = Date.now();
-    const hour = 60 * 60 * 1000;
+    const minute = 60 * 1000;
+    const hour = 60 * minute;
     const starterTasks: Task[] = [
+      {
+        id: 'demo-task-0',
+        userId,
+        title: 'Confirm pickup window with dispatcher',
+        description: 'Call hub desk before starting evening route.',
+        dueDate: now - 40 * minute,
+        priority: 'high',
+        completed: false,
+        createdAt: now - 4 * hour,
+        updatedAt: now - 4 * hour,
+        syncStatus: 'synced',
+      },
       {
         id: 'demo-task-1',
         userId,
-        title: 'Pickup priority medical parcel',
-        description: 'Collect sealed package from MedPlus Hub (Bay 3) and confirm OTP with dispatcher.',
+        title: 'Drop off pharmacy parcel',
+        description: 'Verify delivery PIN at Sector 4 reception.',
         dueDate: now + 1.5 * hour,
         priority: 'high',
         completed: false,
@@ -97,8 +110,8 @@ export class LocalTaskStorage {
       {
         id: 'demo-task-2',
         userId,
-        title: 'Check tire pressure & battery pack',
-        description: 'Top up portable charger to 100% and verify rear tire PSI before evening peak.',
+        title: 'Charge power bank & check tire pressure',
+        description: 'Prep gear ahead of evening peak slots.',
         dueDate: now + 4 * hour,
         priority: 'medium',
         completed: false,
@@ -109,8 +122,8 @@ export class LocalTaskStorage {
       {
         id: 'demo-task-3',
         userId,
-        title: 'Submit weekly fuel & toll receipts',
-        description: 'Upload receipt photos in partner portal for Friday reimbursement cycle.',
+        title: 'Upload fuel receipts',
+        description: 'Submit bills for weekly reimbursement.',
         dueDate: now + 22 * hour,
         priority: 'low',
         completed: false,
@@ -121,8 +134,8 @@ export class LocalTaskStorage {
       {
         id: 'demo-task-4',
         userId,
-        title: 'Morning shift safety check-in',
-        description: 'Confirm helmet strap, rain cover, and QR scanner calibration.',
+        title: 'Morning vehicle inspection',
+        description: 'Lights, brakes, and phone mount checked.',
         dueDate: now - 2 * hour,
         priority: 'medium',
         completed: true,
