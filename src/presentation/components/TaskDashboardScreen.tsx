@@ -146,6 +146,11 @@ export function TaskDashboardScreen() {
     if (phase === 'intro') {
       return;
     }
+    if (phase === 'done') {
+      bodyOpacity.setValue(1);
+      bodyTranslateY.setValue(0);
+      return;
+    }
     const useNative = Platform.OS !== 'web';
     Animated.parallel([
       Animated.timing(bodyOpacity, {

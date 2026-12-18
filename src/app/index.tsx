@@ -11,7 +11,7 @@ export default function IndexGateScreen() {
 
   if (!isInitializing && isLoaded) {
     if (user) {
-      return <Redirect href="/(app)" />;
+      return <Redirect href="/(app)/tasks" />;
     }
     return (
       <Redirect

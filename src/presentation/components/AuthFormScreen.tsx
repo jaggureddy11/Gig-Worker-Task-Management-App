@@ -7,7 +7,6 @@ import {
   Easing,
   Keyboard,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -16,7 +15,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { prepareDemoTasks } from '../di/container';
 import { useAuthStore } from '../store/useAuthStore';
 import { useOnboardingStore } from '../store/useOnboardingStore';
@@ -53,20 +52,10 @@ export function AuthFormScreen({ mode }: AuthFormScreenProps) {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [focusedField, setFocusedField] = useState<'name' | 'email' | 'password' | null>(null);
-  const [demoModalVisible, setDemoModalVisible] = useState(false);
+  const [demoModePrompt, setDemoModePrompt] = useState(false);
   const [demoName, setDemoName] = useState('');
   const [demoError, setDemoError] = useState<string | null>(null);
   const resetAddTourForUser = useOnboardingStore((s) => s.resetAddTourForUser);
-  const insets = useSafeAreaInsets();
-  const demoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (demoTimerRef.current) {
-        clearTimeout(demoTimerRef.current);
-      }
-    };
-  }, []);
 
   const logoSlotRef = useRef<React.ComponentRef<typeof View>>(null);
   const phase = useSplashStore((s) => s.phase);
@@ -150,7 +139,7 @@ export function AuthFormScreen({ mode }: AuthFormScreenProps) {
     clearMessages();
     setDemoError(null);
     setDemoName('');
-    setDemoModalVisible(true);
+    setDemoModePrompt(true);
   };
 
   const handleConfirmDemo = async () => {
@@ -162,11 +151,7 @@ export function AuthFormScreen({ mode }: AuthFormScreenProps) {
     Keyboard.dismiss();
     await prepareDemoTasks('demo_gig_worker');
     await resetAddTourForUser('demo_gig_worker');
-    setDemoModalVisible(false);
-    // Let the modal and keyboard dismiss cleanly before route guard swaps stacks.
-    demoTimerRef.current = setTimeout(() => {
-      enterDemoMode(trimmed);
-    }, 110);
+    enterDemoMode(trimmed);
   };
 
   return (
@@ -180,7 +165,16 @@ export function AuthFormScreen({ mode }: AuthFormScreenProps) {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {isRegister ? (
+          {demoModePrompt ? (
+            <Pressable
+              onPress={() => setDemoModePrompt(false)}
+              style={styles.backBtn}
+              hitSlop={10}
+              accessibilityLabel="Back to Sign In"
+            >
+              <Ionicons name="chevron-back" size={22} color={colors.textPrimary} />
+            </Pressable>
+          ) : isRegister ? (
             <Link href="/(auth)/login" replace asChild>
               <Pressable
                 onPress={clearMessages}
@@ -212,7 +206,57 @@ export function AuthFormScreen({ mode }: AuthFormScreenProps) {
               },
             ]}
           >
-            <View style={styles.headingGroup}>
+            {demoModePrompt ? (
+              <>
+                <View style={styles.headingGroup}>
+                  <Text style={styles.title}>What&apos;s your name?</Text>
+                  <Text style={styles.subtitle}>
+                    Explore offline with sample tasks
+                  </Text>
+                </View>
+
+                {demoError ? (
+                  <View style={styles.errorBox} accessibilityRole="alert">
+                    <Ionicons name="alert-circle" size={18} color={colors.danger} />
+                    <Text style={styles.errorText}>{demoError}</Text>
+                  </View>
+                ) : null}
+
+                <View style={styles.inputShell}>
+                  <Ionicons name="person-outline" size={18} color={colors.textMuted} />
+                  <TextInput
+                    value={demoName}
+                    onChangeText={(text) => {
+                      if (demoError) setDemoError(null);
+                      setDemoName(text);
+                    }}
+                    placeholder="Your name"
+                    placeholderTextColor={colors.textMuted}
+                    autoCapitalize="words"
+                    autoFocus
+                    maxLength={40}
+                    returnKeyType="done"
+                    onSubmitEditing={handleConfirmDemo}
+                    underlineColorAndroid="transparent"
+                    style={[styles.input, webInputReset]}
+                  />
+                </View>
+
+                <Pressable
+                  onPress={handleConfirmDemo}
+                  style={({ pressed }) => [
+                    styles.primaryButton,
+                    cardElevation(1),
+                    pressed && styles.buttonPressed,
+                  ]}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.primaryButtonText}>Continue</Text>
+                </Pressable>
+              </>
+            ) : (
+              <>
+                <View style={styles.headingGroup}>
               <Text style={styles.title}>
                 {isRegister ? 'Create Account' : 'Welcome back'}
               </Text>
@@ -404,83 +448,11 @@ export function AuthFormScreen({ mode }: AuthFormScreenProps) {
             <Pressable onPress={handleOpenDemoPrompt} style={styles.demoLinkWrap}>
               <Text style={styles.demoLinkText}>Try offline demo</Text>
             </Pressable>
+              </>
+            )}
           </Animated.View>
         </ScrollView>
       </KeyboardAvoidingView>
-
-      <Modal
-        visible={demoModalVisible}
-        animationType="fade"
-        transparent
-        statusBarTranslucent
-        onRequestClose={() => setDemoModalVisible(false)}
-      >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={styles.demoBackdrop}
-        >
-          <Pressable
-            style={styles.demoScrim}
-            onPress={() => setDemoModalVisible(false)}
-          />
-          <View
-            style={[
-              styles.demoCard,
-              cardElevation(2),
-              { marginBottom: Math.max(insets.bottom, 12) },
-            ]}
-          >
-            <View style={styles.demoHeader}>
-              <Text style={styles.demoTitle}>What&apos;s your name?</Text>
-              <Pressable
-                onPress={() => setDemoModalVisible(false)}
-                hitSlop={10}
-                accessibilityLabel="Close offline demo prompt"
-              >
-                <Ionicons name="close" size={20} color={colors.textMuted} />
-              </Pressable>
-            </View>
-            <Text style={styles.demoSubtitle}>
-              Enter your name to explore the app offline with sample tasks.
-            </Text>
-
-            {demoError ? (
-              <Text style={styles.demoErrorText}>{demoError}</Text>
-            ) : null}
-
-            <View style={styles.inputShell}>
-              <Ionicons name="person-outline" size={18} color={colors.textMuted} />
-              <TextInput
-                value={demoName}
-                onChangeText={(text) => {
-                  if (demoError) setDemoError(null);
-                  setDemoName(text);
-                }}
-                placeholder="Your name"
-                placeholderTextColor={colors.textMuted}
-                autoCapitalize="words"
-                autoFocus
-                maxLength={40}
-                returnKeyType="done"
-                onSubmitEditing={handleConfirmDemo}
-                underlineColorAndroid="transparent"
-                style={[styles.input, webInputReset]}
-              />
-            </View>
-
-            <Pressable
-              onPress={handleConfirmDemo}
-              style={({ pressed }) => [
-                styles.primaryButton,
-                pressed && styles.buttonPressed,
-              ]}
-              accessibilityRole="button"
-            >
-              <Text style={styles.primaryButtonText}>Continue</Text>
-            </Pressable>
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
     </SafeAreaView>
   );
 }
@@ -667,45 +639,5 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '600',
     color: colors.textMuted,
-  },
-  demoBackdrop: {
-    flex: 1,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.xl,
-  },
-  demoScrim: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(17, 17, 19, 0.4)',
-  },
-  demoCard: {
-    backgroundColor: colors.surface,
-    borderRadius: 22,
-    padding: spacing.xl,
-    maxWidth: 400,
-    width: '100%',
-    alignSelf: 'center',
-    gap: spacing.md,
-  },
-  demoHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  demoTitle: {
-    fontSize: 19,
-    fontWeight: '800',
-    color: colors.textPrimary,
-    letterSpacing: -0.3,
-  },
-  demoSubtitle: {
-    fontSize: 13.5,
-    color: colors.textSecondary,
-    lineHeight: 19,
-    marginTop: -4,
-  },
-  demoErrorText: {
-    fontSize: 12.5,
-    fontWeight: '600',
-    color: colors.danger,
   },
 });
